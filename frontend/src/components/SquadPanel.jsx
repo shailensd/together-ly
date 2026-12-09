@@ -10,7 +10,7 @@ import {
     getSquadMembers,
     removeSquadMember,
 } from "../../lib/api";
-import { formatTimeLeft } from "../../lib/time";
+import { formatCountdown } from "../../lib/time";
 
 // Shows the squad's goal, deadline and members. Owners also see the invite code
 // and pending join requests. NOTE: hiding buttons here is only convenience;
@@ -61,39 +61,44 @@ const SquadPanel = ({ squadId, onClose }) => {
 
     const Avatar = ({ member }) =>
         member.image ? (
-            <img src={member.image} alt={member.name} className="size-9 rounded-full object-cover" />
+            <img src={member.image} alt="" className="size-8 object-cover border border-line-strong" />
         ) : (
-            <div className="size-9 rounded-full bg-gray-400 flex items-center justify-center">
-                <span className="text-white">{member.name.charAt(0).toUpperCase()}</span>
+            <div className="size-8 border border-line-strong bg-panel2 flex items-center justify-center">
+                <span className="text-accent">{member.name.charAt(0).toUpperCase()}</span>
             </div>
         );
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4">
-                <div className="flex items-center justify-between border-b px-6 py-4">
-                    <h2 className="text-2xl font-semibold">{squad?.title ?? "Squad"}</h2>
-                    <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-                        <XIcon className="w-5 h-5" />
+        <div className="modal-overlay">
+            <div className="modal">
+                <div className="modal__header">
+                    <h2>{squad?.title ?? "squad"}</h2>
+                    <button onClick={onClose} className="modal__close" aria-label="Close">
+                        <XIcon className="size-4" />
                     </button>
                 </div>
 
-                <div className="px-6 py-4 max-h-[28rem] overflow-y-auto">
+                <div className="modal__body">
                     {squad && (
                         <div className="mb-4">
-                            <p className="text-sm text-gray-700">{squad.goal}</p>
-                            <p className="text-sm text-gray-500 mt-1">
-                                {formatTimeLeft(squad.deadline)} · {active.length}/{squad.maxMembers} members
+                            <p className="text-fg">{squad.goal}</p>
+                            <p className="text-xs text-amber mt-2">
+                                {formatCountdown(squad.deadline)} <span className="text-muted">·</span>{" "}
+                                <span className="text-muted">
+                                    {active.length}/{squad.maxMembers} members
+                                </span>
                             </p>
                         </div>
                     )}
 
                     {isOwner && squad?.inviteCode && (
-                        <div className="mb-4 rounded-lg bg-gray-50 border border-gray-200 p-3">
-                            <div className="text-xs font-medium text-gray-500 mb-1">Invite code (share privately)</div>
+                        <div className="mb-4 border border-line-strong bg-bg p-3">
+                            <div className="text-[11px] uppercase tracking-widest text-muted mb-1">
+                                invite code (share privately)
+                            </div>
                             <div className="flex items-center gap-2">
-                                <code className="text-xs break-all flex-1">{squad.inviteCode}</code>
-                                <button onClick={copyCode} className="p-1 hover:bg-gray-200 rounded" title="Copy">
+                                <code className="text-xs break-all flex-1 text-accent">{squad.inviteCode}</code>
+                                <button onClick={copyCode} className="icon-btn" title="Copy" aria-label="Copy invite code">
                                     <CopyIcon className="size-4" />
                                 </button>
                             </div>
@@ -102,49 +107,49 @@ const SquadPanel = ({ squadId, onClose }) => {
 
                     {isOwner && pending.length > 0 && (
                         <div className="mb-4">
-                            <div className="text-sm font-semibold mb-2">Join requests</div>
+                            <div className="text-[11px] uppercase tracking-widest text-muted mb-2">// join requests</div>
                             {pending.map((m) => (
                                 <div key={m.userId} className="flex items-center gap-3 py-2">
                                     <Avatar member={m} />
-                                    <span className="text-sm flex-1">{m.name}</span>
+                                    <span className="flex-1">{m.name}</span>
                                     <button
-                                        className="btn btn-primary"
+                                        className="btn btn-primary btn-small"
                                         disabled={approve.isPending}
                                         onClick={() => approve.mutate(m.userId)}
                                     >
-                                        Approve
+                                        approve
                                     </button>
                                     <button
-                                        className="btn btn-secondary"
+                                        className="btn btn-secondary btn-small"
                                         disabled={remove.isPending}
                                         onClick={() => remove.mutate(m.userId)}
                                     >
-                                        Reject
+                                        reject
                                     </button>
                                 </div>
                             ))}
                         </div>
                     )}
 
-                    <div className="text-sm font-semibold mb-2">Members</div>
+                    <div className="text-[11px] uppercase tracking-widest text-muted mb-2">// members</div>
                     {active.map((m) => (
                         <div
                             key={m.userId}
-                            className="flex items-center gap-3 py-3 border-b border-gray-200 last:border-b-0"
+                            className="flex items-center gap-3 py-2 border-b border-line last:border-b-0"
                         >
                             <Avatar member={m} />
-                            <span className="text-sm font-medium text-gray-700 flex-1">
+                            <span className="text-fg flex-1">
                                 {m.name}
-                                {m.role === "owner" && <span className="ml-2 text-xs text-gray-500">owner</span>}
+                                {m.role === "owner" && <span className="ml-2 text-xs text-amber">[owner]</span>}
                             </span>
                             {isOwner && m.role !== "owner" && (
-                                <button className="text-sm text-red-600 hover:underline" onClick={() => remove.mutate(m.userId)}>
-                                    Remove
+                                <button className="link-danger" onClick={() => remove.mutate(m.userId)}>
+                                    remove
                                 </button>
                             )}
                             {m.userId === user?.id && m.role !== "owner" && (
-                                <button className="text-sm text-red-600 hover:underline" onClick={() => remove.mutate(m.userId)}>
-                                    Leave
+                                <button className="link-danger" onClick={() => remove.mutate(m.userId)}>
+                                    leave
                                 </button>
                             )}
                         </div>

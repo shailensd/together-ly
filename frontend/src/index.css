@@ -1,1 +1,113 @@
 @import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens. Tailwind v4 turns every --color-* into utilities, so components
+   say `bg-panel`, `text-muted`, `border-line`, `text-accent` instead of hard-coded
+   colours. Restyling the whole app means editing this block.
+   --------------------------------------------------------------------------- */
+@theme {
+    --color-bg: #070a08;
+    --color-panel: #0b100d;
+    --color-panel2: #111915;
+    --color-line: #1d2e23;
+    --color-line-strong: #2d4a37;
+    --color-fg: #cfe8d6; /* ~12:1 on bg */
+    --color-muted: #82a08c; /* ~5.5:1 on panel: passes WCAG AA */
+    --color-accent: #35f08c; /* phosphor green: accents, never long paragraphs */
+    --color-accent-dim: #1d8f57;
+    --color-cyan: #4fd8e8;
+    --color-amber: #ffb454;
+    --color-danger: #ff6b7a;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+    html,
+    body,
+    #root {
+        height: 100%;
+    }
+
+    body {
+        margin: 0;
+        background: var(--color-bg);
+        color: var(--color-fg);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: var(--color-accent);
+        color: #000;
+    }
+
+    /* Slim, dark scrollbars (Firefox + WebKit). */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-line-strong) transparent;
+    }
+    *::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: var(--color-line-strong);
+    }
+    *::-webkit-scrollbar-thumb:hover {
+        background: var(--color-accent-dim);
+    }
+
+    /* Visible keyboard focus everywhere: important for accessibility on a dark theme. */
+    :focus-visible {
+        outline: 1px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    pre,
+    code {
+        font-family: var(--font-mono);
+    }
+}
+
+/* Faint scanlines over the whole app. Purely decorative: low opacity, never blocks clicks. */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+}
+
+/* Blinking block cursor, used after the brand name and the loader. */
+.cursor::after {
+    content: "\2588";
+    margin-left: 0.15em;
+    color: var(--color-accent);
+    animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cursor::after {
+        animation: none;
+    }
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
