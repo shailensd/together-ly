@@ -523,6 +523,24 @@
     word-break: break-all;
     overflow-x: auto;
 }
+.link-action {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.link-action:hover:not(:disabled) {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
+.link-action:disabled,
+.link-danger:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
 .link-danger {
     background: none;
     border: 0;
