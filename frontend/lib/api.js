@@ -44,3 +44,33 @@ export function getApiErrorMessage(error, fallback = "Something went wrong") {
     if (data?.details?.length) return data.details.map((d) => d.message).join(", ");
     return data?.error || fallback;
 }
+
+
+// ---- Shared context -------------------------------------------------------
+// Only the Stream message id and a tag are sent: the server reads the text and
+// sender from Stream itself, so the browser cannot forge a quote.
+export async function addContextEntry(squadId, { messageId, tag }) {
+    const response = await axiosInstance.post(`/squads/${squadId}/context`, { messageId, tag });
+    return response.data.entry;
+}
+
+export async function getContextEntries(squadId, tag) {
+    const response = await axiosInstance.get(`/squads/${squadId}/context`, {
+        params: tag ? { tag } : undefined,
+    });
+    return response.data.entries;
+}
+
+export async function removeContextEntry(squadId, entryId) {
+    const response = await axiosInstance.delete(`/squads/${squadId}/context/${entryId}`);
+    return response.data;
+}
+
+// The export needs the auth header, so we fetch it as a file (blob) through axios
+// instead of using a plain <a href> link, which could not send the token.
+export async function exportContextMarkdown(squadId) {
+    const response = await axiosInstance.get(`/squads/${squadId}/context/export.md`, {
+        responseType: "blob",
+    });
+    return response.data;
+}

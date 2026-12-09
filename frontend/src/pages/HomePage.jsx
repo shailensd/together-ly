@@ -18,12 +18,14 @@ import "../styles/stream-chat-theme.css";
 import { KeyRoundIcon, PlusIcon, UsersIcon } from "lucide-react";
 import CreateSquadModal from "../components/CreateSquadModal";
 import JoinSquadModal from "../components/JoinSquadModal";
+import AddToContextModal from "../components/AddToContextModal";
 import CustomChannelPreview from "../components/CustomChannelPreview";
 import CustomChannelHeader from "../components/CustomChannelHeader";
 
 const HomePage = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+    const [contextMessage, setContextMessage] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
@@ -33,6 +35,12 @@ const HomePage = () => {
     const activeChannel = useMemo(
         () => (chatClient && channelId ? chatClient.channel("messaging", channelId) : null),
         [chatClient, channelId]
+    );
+
+    // Adds an "Add to context" item to every message's action menu.
+    const customMessageActions = useMemo(
+        () => ({ "Add to context": (message) => setContextMessage(message) }),
+        []
     );
 
     // todo: handle this with a better component
@@ -113,7 +121,7 @@ const HomePage = () => {
                             <Channel channel={activeChannel}>
                                 <Window>
                                     <CustomChannelHeader />
-                                    <MessageList />
+                                    <MessageList customMessageActions={customMessageActions} />
                                     <MessageInput />
                                 </Window>
 
@@ -128,6 +136,13 @@ const HomePage = () => {
                 </div>
 
                 {isCreateModalOpen && <CreateSquadModal onClose={() => setIsCreateModalOpen(false)} />}
+                {contextMessage && (
+                    <AddToContextModal
+                        squadId={activeChannel?.data?.squadId}
+                        message={contextMessage}
+                        onClose={() => setContextMessage(null)}
+                    />
+                )}
                 {isJoinModalOpen && <JoinSquadModal onClose={() => setIsJoinModalOpen(false)} />}
             </Chat>
         </div>
