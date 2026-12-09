@@ -62,3 +62,18 @@ export const removeSquadChannelMember = async (squadId, userId) => {
 export const deleteSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).delete();
 };
+
+// Fetches a message from Stream and returns it ONLY if it belongs to this
+// squad's channel. Context entries are built from Stream's record of the
+// message, never from text the browser sends, so nobody can forge a quote.
+// Returns null when the message does not exist or is in another channel.
+export const getSquadMessage = async (squadId, messageId) => {
+    try {
+        const { message } = await streamClient.getMessage(messageId);
+        if (message.cid !== `messaging:${squadChannelId(squadId)}`) return null;
+        return message;
+    } catch (error) {
+        if (error?.status === 404 || error?.code === 4) return null;
+        throw error;
+    }
+};

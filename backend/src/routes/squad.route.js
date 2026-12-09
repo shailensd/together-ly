@@ -8,6 +8,8 @@ import {
     squadIdParams,
     squadMemberParams,
 } from '../validators/squad.validator.js';
+import { addContextBody, contextEntryParams, listContextQuery } from '../validators/context.validator.js';
+import { addContext, listContext, removeContext, exportContext } from '../controllers/context.controller.js';
 import {
     createSquad,
     listMySquads,
@@ -41,5 +43,16 @@ router.delete(
     requireSquadMember,
     removeMember
 );
+
+// ---- Shared context (any active member) ----
+router.post('/:id/context', validate({ params: squadIdParams, body: addContextBody }), requireSquadMember, addContext);
+router.get('/:id/context', validate({ params: squadIdParams, query: listContextQuery }), requireSquadMember, listContext);
+router.get(
+    '/:id/context/export.md',
+    validate({ params: squadIdParams, query: listContextQuery }),
+    requireSquadMember,
+    exportContext
+);
+router.delete('/:id/context/:entryId', validate({ params: contextEntryParams }), requireSquadMember, removeContext);
 
 export default router;
