@@ -54,10 +54,12 @@ export async function addContextEntry(squadId, { messageId, tag }) {
     return response.data.entry;
 }
 
-export async function getContextEntries(squadId, tag) {
-    const response = await axiosInstance.get(`/squads/${squadId}/context`, {
-        params: tag ? { tag } : undefined,
-    });
+// Replaced ("superseded") entries are only requested when the person asks to see them.
+export async function getContextEntries(squadId, tag, includeSuperseded = false) {
+    const params = {};
+    if (tag) params.tag = tag;
+    if (includeSuperseded) params.includeSuperseded = true;
+    const response = await axiosInstance.get(`/squads/${squadId}/context`, { params });
     return response.data.entries;
 }
 
@@ -90,5 +92,28 @@ export async function getAccessTokens() {
 
 export async function revokeAccessToken(tokenId) {
     const response = await axiosInstance.delete(`/tokens/${tokenId}`);
+    return response.data;
+}
+
+// Only the tag is editable. The text is a quote attributed to a teammate, so it can
+// only change by re-reading the original chat message (refreshContextEntry).
+export async function updateContextTag(squadId, entryId, tag) {
+    const response = await axiosInstance.patch(`/squads/${squadId}/context/${entryId}`, { tag });
+    return response.data.entry;
+}
+
+export async function supersedeContextEntry(squadId, entryId, supersededBy) {
+    const response = await axiosInstance.post(`/squads/${squadId}/context/${entryId}/supersede`, { supersededBy });
+    return response.data.entry;
+}
+
+export async function restoreContextEntry(squadId, entryId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/context/${entryId}/restore`);
+    return response.data.entry;
+}
+
+// Resolves to { entry, changed }.
+export async function refreshContextEntry(squadId, entryId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/context/${entryId}/refresh`);
     return response.data;
 }

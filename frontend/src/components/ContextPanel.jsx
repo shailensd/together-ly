@@ -1,35 +1,24 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { DownloadIcon, XIcon } from "lucide-react";
-import {
-    exportContextMarkdown,
-    getApiErrorMessage,
-    getContextEntries,
-    removeContextEntry,
-} from "../../lib/api";
+import { exportContextMarkdown, getApiErrorMessage, getContextEntries } from "../../lib/api";
 import { downloadBlob } from "../../lib/download";
-import { CONTEXT_TAGS, tagStyle } from "../../lib/contextTags";
+import { CONTEXT_TAGS } from "../../lib/contextTags";
+import ContextEntryCard from "./ContextEntryCard";
 
 const ContextPanel = ({ squadId, onClose }) => {
     const [tagFilter, setTagFilter] = useState("");
-    const queryClient = useQueryClient();
+    const [showReplaced, setShowReplaced] = useState(false);
 
-    // The filter is part of the query key, so each filter is cached separately.
+    // Filter and toggle are part of the query key, so each combination is cached separately.
     const { data: entries = [], isLoading } = useQuery({
-        queryKey: ["squad-context", squadId, tagFilter],
-        queryFn: () => getContextEntries(squadId, tagFilter),
+        queryKey: ["squad-context", squadId, tagFilter, showReplaced],
+        queryFn: () => getContextEntries(squadId, tagFilter, showReplaced),
     });
 
-    const remove = useMutation({
-        mutationFn: (entryId) => removeContextEntry(squadId, entryId),
-        onSuccess: () => {
-            toast.success("Removed from context");
-            // Prefix match: refreshes every cached filter of this squad's context.
-            queryClient.invalidateQueries({ queryKey: ["squad-context", squadId] });
-        },
-        onError: (err) => toast.error(getApiErrorMessage(err)),
-    });
+    // Entries that could replace another one: the active entries currently shown.
+    const activeEntries = entries.filter((e) => e.status === "active");
 
     const download = useMutation({
         mutationFn: () => exportContextMarkdown(squadId),
@@ -47,7 +36,7 @@ const ContextPanel = ({ squadId, onClose }) => {
                             className="btn btn-secondary btn-small"
                             disabled={download.isPending}
                             onClick={() => download.mutate()}
-                            title="Download as Markdown for your AI tools"
+                            title="Download as Markdown for your AI tools (replaced entries are left out)"
                         >
                             <DownloadIcon className="size-4" />
                             {download.isPending ? "preparing..." : "download .md"}
@@ -58,7 +47,7 @@ const ContextPanel = ({ squadId, onClose }) => {
                     </div>
                 </div>
 
-                <div className="px-[18px] pt-4 flex flex-wrap gap-2">
+                <div className="px-[18px] pt-4 flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => setTagFilter("")}
                         className={`chip cursor-pointer ${tagFilter === "" ? "bg-fg text-bg" : "text-muted hover:text-fg"}`}
@@ -74,6 +63,16 @@ const ContextPanel = ({ squadId, onClose }) => {
                             {t.label}
                         </button>
                     ))}
+
+                    <label className="ml-auto flex items-center gap-2 text-xs text-muted cursor-pointer">
+                        <input
+                            type="checkbox"
+                            className="accent-accent"
+                            checked={showReplaced}
+                            onChange={(e) => setShowReplaced(e.target.checked)}
+                        />
+                        show replaced
+                    </label>
                 </div>
 
                 <div className="modal__body">
@@ -86,29 +85,15 @@ const ContextPanel = ({ squadId, onClose }) => {
                         </p>
                     )}
 
-                    {entries.map((entry) => {
-                        const style = tagStyle(entry.tag);
-                        return (
-                            <div key={entry._id} className="border-b border-line last:border-b-0 py-3">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <span className={`chip ${style.className}`}>{style.label}</span>
-                                    <span className="text-fg font-bold">{entry.senderName}</span>
-                                    <span className="text-xs text-muted">
-                                        {new Date(entry.sourceTimestamp).toLocaleString()}
-                                    </span>
-                                    <button
-                                        className="link-danger ml-auto"
-                                        disabled={remove.isPending}
-                                        onClick={() => remove.mutate(entry._id)}
-                                    >
-                                        remove
-                                    </button>
-                                </div>
-                                <p className="text-fg whitespace-pre-wrap break-words border-l-2 border-line-strong pl-3">{entry.text}</p>
-                                <p className="text-xs text-muted mt-1">added by {entry.addedByName}</p>
-                            </div>
-                        );
-                    })}
+                    {entries.map((entry) => (
+                        <ContextEntryCard
+                            key={entry._id}
+                            squadId={squadId}
+                            entry={entry}
+                            entries={entries}
+                            replacements={activeEntries.filter((e) => e._id !== entry._id)}
+                        />
+                    ))}
                 </div>
             </div>
         </div>
