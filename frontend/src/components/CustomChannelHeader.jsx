@@ -1,9 +1,10 @@
-import { PinIcon, UsersIcon, VideoIcon } from "lucide-react";
+import { BookMarkedIcon, PinIcon, UsersIcon, VideoIcon } from "lucide-react";
 import { useChannelStateContext } from "stream-chat-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
+import ContextPanel from "./ContextPanel";
 import { getSquad } from "../../lib/api";
 import { formatTimeLeft } from "../../lib/time";
 
@@ -19,6 +20,7 @@ const CustomChannelHeader = () => {
     });
 
     const [showSquad, setShowSquad] = useState(false);
+    const [showContext, setShowContext] = useState(false);
     const [showPinnedMessages, setShowPinnedMessages] = useState(false);
     const [pinnedMessages, setPinnedMessages] = useState([]);
 
@@ -56,6 +58,17 @@ const CustomChannelHeader = () => {
                     </button>
                 )}
 
+                {squadId && (
+                    <button
+                        className="flex items-center gap-2 hover:bg-[#F8F8F8] py-1 px-2 rounded"
+                        onClick={() => setShowContext(true)}
+                        title="Shared context"
+                    >
+                        <BookMarkedIcon className="size-5 text-[#616061]" />
+                        <span className="text-sm text-[#616061]">Context</span>
+                    </button>
+                )}
+
                 <button className="hover:bg-[#F8F8F8] p-1 rounded" onClick={handleVideoCall} title="Start Video Call">
                     <VideoIcon className="size-5 text-[#1264A3]" />
                 </button>
@@ -65,6 +78,7 @@ const CustomChannelHeader = () => {
                 </button>
             </div>
 
+            {showContext && <ContextPanel squadId={squadId} onClose={() => setShowContext(false)} />}
             {showSquad && <SquadPanel squadId={squadId} onClose={() => setShowSquad(false)} />}
 
             {showPinnedMessages && (
