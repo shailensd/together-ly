@@ -6,7 +6,7 @@ import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
 import { getSquad } from "../../lib/api";
-import { formatTimeLeft } from "../../lib/time";
+import { formatCountdown } from "../../lib/time";
 
 const CustomChannelHeader = () => {
     const { channel } = useChannelStateContext();
@@ -40,41 +40,33 @@ const CustomChannelHeader = () => {
     };
 
     return (
-        <div className="h-14 border-b border-gray-200 flex items-center px-4 justify-between bg-white">
-            <div className="flex flex-col leading-tight">
-                <span className="font-medium text-[#1D1C1D]">{channel.data?.name ?? channel.id}</span>
-                {squad && <span className="text-xs text-[#616061]">{formatTimeLeft(squad.deadline)}</span>}
+        <div className="chat-header">
+            <div className="flex items-baseline gap-4 min-w-0">
+                <span className="chat-header__path truncate">{channel.data?.name ?? channel.id}</span>
+                {squad && <span className="chat-header__meta">{formatCountdown(squad.deadline)}</span>}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1">
                 {squadId && (
-                    <button
-                        className="flex items-center gap-2 hover:bg-[#F8F8F8] py-1 px-2 rounded"
-                        onClick={() => setShowSquad(true)}
-                        title="Squad details"
-                    >
-                        <UsersIcon className="size-5 text-[#616061]" />
-                        <span className="text-sm text-[#616061]">Squad</span>
+                    <button className="icon-btn" onClick={() => setShowSquad(true)} title="Squad details">
+                        <UsersIcon className="size-4" />
+                        <span>squad</span>
                     </button>
                 )}
 
                 {squadId && (
-                    <button
-                        className="flex items-center gap-2 hover:bg-[#F8F8F8] py-1 px-2 rounded"
-                        onClick={() => setShowContext(true)}
-                        title="Shared context"
-                    >
-                        <BookMarkedIcon className="size-5 text-[#616061]" />
-                        <span className="text-sm text-[#616061]">Context</span>
+                    <button className="icon-btn" onClick={() => setShowContext(true)} title="Shared context">
+                        <BookMarkedIcon className="size-4" />
+                        <span>context</span>
                     </button>
                 )}
 
-                <button className="hover:bg-[#F8F8F8] p-1 rounded" onClick={handleVideoCall} title="Start Video Call">
-                    <VideoIcon className="size-5 text-[#1264A3]" />
+                <button className="icon-btn" onClick={handleVideoCall} title="Start video call">
+                    <VideoIcon className="size-4" />
                 </button>
 
-                <button className="hover:bg-[#F8F8F8] p-1 rounded" onClick={handleShowPinned}>
-                    <PinIcon className="size-4 text-[#616061]" />
+                <button className="icon-btn" onClick={handleShowPinned} title="Pinned messages">
+                    <PinIcon className="size-4" />
                 </button>
             </div>
 

@@ -51,7 +51,7 @@ const HomePage = () => {
 
     return (
         <div className="chat-wrapper">
-            <Chat client={chatClient}>
+            <Chat client={chatClient} theme="str-chat__theme-dark">
                 <div className="chat-container">
                     {/* LEFT SIDEBAR */}
                     <div className="str-chat__channel-list">
@@ -60,7 +60,7 @@ const HomePage = () => {
                             <div className="team-channel-list__header gap-4">
                                 <div className="brand-container">
                                     <img src="/logo.png" alt="Logo" className="brand-logo" />
-                                    <span className="brand-name">Togetherly</span>
+                                    <span className="brand-name cursor">togetherly</span>
                                 </div>
                                 <div className="user-button-wrapper">
                                     <UserButton />
@@ -71,15 +71,15 @@ const HomePage = () => {
                                 <div className="create-channel-section">
                                     <button onClick={() => setIsCreateModalOpen(true)} className="create-channel-btn">
                                         <PlusIcon className="size-4" />
-                                        <span>Start a squad</span>
+                                        <span>start a squad</span>
                                     </button>
                                     <button onClick={() => setIsJoinModalOpen(true)} className="create-channel-btn mt-2">
                                         <KeyRoundIcon className="size-4" />
-                                        <span>Join with code</span>
+                                        <span>join with code</span>
                                     </button>
                                     <button onClick={() => setIsTokensModalOpen(true)} className="create-channel-btn mt-2">
                                         <PlugIcon className="size-4" />
-                                        <span>Connect AI tools</span>
+                                        <span>connect ai tools</span>
                                     </button>
                                 </div>
 
@@ -104,13 +104,13 @@ const HomePage = () => {
                                             <div className="section-header">
                                                 <div className="section-title">
                                                     <UsersIcon className="size-4" />
-                                                    <span>Your squads</span>
+                                                    <span>your squads</span>
                                                 </div>
                                             </div>
 
                                             {/* todos: add better components here instead of just a simple text  */}
-                                            {loading && <div className="loading-message">Loading squads...</div>}
-                                            {error && <div className="error-message">Error loading squads</div>}
+                                            {loading && <div className="loading-message">loading squads...</div>}
+                                            {error && <div className="error-message">error loading squads</div>}
 
                                             <div className="channels-list">{children}</div>
 
@@ -134,8 +134,12 @@ const HomePage = () => {
                                 <Thread />
                             </Channel>
                         ) : (
-                            <div className="h-full flex items-center justify-center text-[#616061] text-center px-6">
-                                Pick a squad on the left, start a new one, or join one with an invite code.
+                            <div className="empty-state">
+                                <div className="text-accent cursor">no squad selected</div>
+                                <div>
+                                    pick a squad on the left, <strong>start</strong> a new one, or{" "}
+                                    <strong>join</strong> one with an invite code.
+                                </div>
                             </div>
                         )}
                     </div>

@@ -28,7 +28,7 @@ const JoinSquadModal = ({ onClose }) => {
         <div className="create-channel-modal-overlay">
             <div className="create-channel-modal">
                 <div className="create-channel-modal__header">
-                    <h2>Join a squad</h2>
+                    <h2>join a squad</h2>
                     <button onClick={onClose} className="create-channel-modal__close">
                         <XIcon className="w-5 h-5" />
                     </button>
@@ -43,7 +43,7 @@ const JoinSquadModal = ({ onClose }) => {
                     )}
 
                     <div className="form-group">
-                        <label htmlFor="invite-code">Invite code</label>
+                        <label htmlFor="invite-code">invite code</label>
                         <input
                             id="invite-code"
                             className="form-input"
@@ -57,14 +57,14 @@ const JoinSquadModal = ({ onClose }) => {
 
                     <div className="create-channel-modal__actions">
                         <button type="button" onClick={onClose} className="btn btn-secondary">
-                            Cancel
+                            cancel
                         </button>
                         <button
                             type="submit"
                             disabled={inviteCode.trim().length !== 32 || mutation.isPending}
                             className="btn btn-primary"
                         >
-                            {mutation.isPending ? "Sending..." : "Request to join"}
+                            {mutation.isPending ? "sending..." : "request to join"}
                         </button>
                     </div>
                 </form>

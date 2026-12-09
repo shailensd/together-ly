@@ -67,11 +67,11 @@ const CallPage = () => {
     }, [tokenData, user, callId]);
 
     if (isConnecting || !isLoaded) {
-        return <div className="h-screen flex justify-center items-center">Connecting to call...</div>;
+        return <div className="h-screen flex justify-center items-center bg-bg text-accent cursor">&gt; connecting to call</div>;
     }
 
     return (
-        <div className="h-screen flex flex-col items-center justify-center bg-gray-100">
+        <div className="h-screen flex flex-col items-center justify-center bg-bg">
             <div className="relative w-full max-w-4xl mx-auto">
                 {client && call ? (
                     <StreamVideo client={client}>
@@ -81,7 +81,7 @@ const CallPage = () => {
                     </StreamVideo>
                 ) : (
                     <div className="flex items-center justify-center h-full">
-                        <p>Could not initialize call. Please refresh or try again later</p>
+                        <p className="text-danger">! could not initialize call. refresh or try again later</p>
                     </div>
                 )}
             </div>

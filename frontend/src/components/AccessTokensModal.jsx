@@ -15,14 +15,12 @@ const CopyBlock = ({ label, value }) => {
     return (
         <div className="mb-3">
             <div className="flex items-center justify-between mb-1">
-                <span className="text-xs font-medium text-gray-600">{label}</span>
-                <button onClick={copy} className="p-1 hover:bg-gray-200 rounded" title="Copy">
+                <span className="text-[11px] uppercase tracking-widest text-muted">{label}</span>
+                <button onClick={copy} className="icon-btn" title="Copy" aria-label={`Copy ${label}`}>
                     <CopyIcon className="size-4" />
                 </button>
             </div>
-            <pre className="text-xs bg-gray-50 border border-gray-200 rounded p-2 overflow-x-auto whitespace-pre-wrap break-all">
-                {value}
-            </pre>
+            <pre className="code-block">{value}</pre>
         </div>
     );
 };
@@ -58,31 +56,31 @@ const AccessTokensModal = ({ onClose }) => {
     const snippets = newToken ? buildSetupSnippets(newToken.token) : null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] flex flex-col">
-                <div className="flex items-center justify-between border-b px-6 py-4">
-                    <h2 className="text-2xl font-semibold">Connect your AI tools</h2>
-                    <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-                        <XIcon className="w-5 h-5" />
+        <div className="modal-overlay">
+            <div className="modal modal--wide">
+                <div className="modal__header">
+                    <h2>connect your ai tools</h2>
+                    <button onClick={onClose} className="modal__close" aria-label="Close">
+                        <XIcon className="size-4" />
                     </button>
                 </div>
 
-                <div className="px-6 py-4 overflow-y-auto">
-                    <p className="text-sm text-gray-600 mb-4">
+                <div className="modal__body">
+                    <p className="text-muted mb-4">
                         An access token lets an AI tool on your computer (Claude Code, Cursor, ...) read your squads&apos;
                         shared context. It can only read, and only squads you belong to. Treat it like a password.
                     </p>
 
                     {newToken && (
-                        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 mb-4">
-                            <div className="text-sm font-semibold text-amber-900 mb-2">
-                                Copy your token now. It will not be shown again.
+                        <div className="border border-amber bg-amber/10 p-4 mb-4">
+                            <div className="text-amber font-bold mb-3">
+                                ! copy your token now. it will not be shown again.
                             </div>
                             <CopyBlock label="Token" value={newToken.token} />
                             <CopyBlock label="Claude Code (run in a terminal)" value={snippets.claudeCode} />
                             <CopyBlock label="Cursor (add to your MCP config)" value={snippets.cursor} />
                             <button className="btn btn-secondary" onClick={() => setNewToken(null)}>
-                                I&apos;ve saved it
+                                i&apos;ve saved it
                             </button>
                         </div>
                     )}
@@ -95,8 +93,8 @@ const AccessTokensModal = ({ onClose }) => {
                         }}
                     >
                         <div className="flex-1 min-w-48">
-                            <label htmlFor="token-name" className="block text-xs font-medium text-gray-600 mb-1">
-                                Token name
+                            <label htmlFor="token-name" className="block text-[11px] uppercase tracking-widest text-muted mb-1">
+                                token name
                             </label>
                             <input
                                 id="token-name"
@@ -108,8 +106,8 @@ const AccessTokensModal = ({ onClose }) => {
                             />
                         </div>
                         <div>
-                            <label htmlFor="token-expiry" className="block text-xs font-medium text-gray-600 mb-1">
-                                Expires in
+                            <label htmlFor="token-expiry" className="block text-[11px] uppercase tracking-widest text-muted mb-1">
+                                expires in
                             </label>
                             <select
                                 id="token-expiry"
@@ -124,28 +122,28 @@ const AccessTokensModal = ({ onClose }) => {
                             </select>
                         </div>
                         <button type="submit" className="btn btn-primary" disabled={!name.trim() || create.isPending}>
-                            {create.isPending ? "Creating..." : "Create token"}
+                            {create.isPending ? "creating..." : "create token"}
                         </button>
                     </form>
 
-                    <div className="text-sm font-semibold mb-2">Your tokens</div>
-                    {isLoading && <p className="text-sm text-gray-500">Loading...</p>}
-                    {!isLoading && tokens.length === 0 && <p className="text-sm text-gray-500">No active tokens.</p>}
+                    <div className="text-[11px] uppercase tracking-widest text-muted mb-2">// your tokens</div>
+                    {isLoading && <p className="text-muted cursor">loading</p>}
+                    {!isLoading && tokens.length === 0 && <p className="text-muted">no active tokens.</p>}
                     {tokens.map((t) => (
-                        <div key={t.id} className="flex items-center gap-3 py-3 border-b border-gray-200 last:border-b-0">
+                        <div key={t.id} className="flex items-center gap-3 py-3 border-b border-line last:border-b-0">
                             <div className="flex-1">
-                                <div className="text-sm font-medium text-gray-800">{t.name}</div>
-                                <div className="text-xs text-gray-500">
+                                <div className="text-fg font-bold">{t.name}</div>
+                                <div className="text-xs text-muted">
                                     <code>{t.displayPrefix}…</code> · created {formatDate(t.createdAt)} · expires{" "}
                                     {formatDate(t.expiresAt)} · last used {formatDate(t.lastUsedAt)}
                                 </div>
                             </div>
                             <button
-                                className="text-sm text-red-600 hover:underline"
+                                className="link-danger"
                                 disabled={revoke.isPending}
                                 onClick={() => revoke.mutate(t.id)}
                             >
-                                Revoke
+                                revoke
                             </button>
                         </div>
                     ))}

@@ -49,7 +49,7 @@ const CreateSquadModal = ({ onClose }) => {
         <div className="create-channel-modal-overlay">
             <div className="create-channel-modal">
                 <div className="create-channel-modal__header">
-                    <h2>Start a squad</h2>
+                    <h2>start a squad</h2>
                     <button onClick={onClose} className="create-channel-modal__close">
                         <XIcon className="w-5 h-5" />
                     </button>
@@ -64,7 +64,7 @@ const CreateSquadModal = ({ onClose }) => {
                     )}
 
                     <div className="form-group">
-                        <label htmlFor="squad-title">Name</label>
+                        <label htmlFor="squad-title">name</label>
                         <input
                             id="squad-title"
                             className="form-input"
@@ -77,7 +77,7 @@ const CreateSquadModal = ({ onClose }) => {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="squad-goal">Goal</label>
+                        <label htmlFor="squad-goal">goal</label>
                         <textarea
                             id="squad-goal"
                             className="form-textarea"
@@ -90,7 +90,7 @@ const CreateSquadModal = ({ onClose }) => {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="squad-deadline">Deadline</label>
+                        <label htmlFor="squad-deadline">deadline</label>
                         <input
                             id="squad-deadline"
                             type="datetime-local"
@@ -102,7 +102,7 @@ const CreateSquadModal = ({ onClose }) => {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="squad-size">Squad size (including you)</label>
+                        <label htmlFor="squad-size">squad size (including you)</label>
                         <input
                             id="squad-size"
                             type="number"
@@ -115,7 +115,7 @@ const CreateSquadModal = ({ onClose }) => {
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="squad-roles">Roles needed (optional, comma separated)</label>
+                        <label htmlFor="squad-roles">roles needed (optional, comma separated)</label>
                         <input
                             id="squad-roles"
                             className="form-input"
@@ -123,19 +123,19 @@ const CreateSquadModal = ({ onClose }) => {
                             onChange={(e) => setRoles(e.target.value)}
                             placeholder="designer, backend, pitch"
                         />
-                        <div className="form-hint">Squads are invite-only. You will get an invite code to share.</div>
+                        <div className="form-hint">squads are invite-only. you will get an invite code to share.</div>
                     </div>
 
                     <div className="create-channel-modal__actions">
                         <button type="button" onClick={onClose} className="btn btn-secondary">
-                            Cancel
+                            cancel
                         </button>
                         <button
                             type="submit"
                             disabled={!title.trim() || !goal.trim() || !deadline || mutation.isPending}
                             className="btn btn-primary"
                         >
-                            {mutation.isPending ? "Creating..." : "Create squad"}
+                            {mutation.isPending ? "creating..." : "create squad"}
                         </button>
                     </div>
                 </form>
