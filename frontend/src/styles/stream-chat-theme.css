@@ -128,8 +128,6 @@
 .brand-logo {
     width: 26px;
     height: 26px;
-    border-radius: 2px;
-    border: 1px solid var(--color-line-strong);
 }
 .brand-name {
     font-weight: 700;

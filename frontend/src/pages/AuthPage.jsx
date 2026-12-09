@@ -13,7 +13,7 @@ const AuthPage = () => {
             <main className="auth-left">
                 <div className="auth-hero">
                     <div className="brand-container">
-                        <img src="/logo.png" alt="" className="brand-logo" />
+                        <img src="/logo.svg" alt="" className="brand-logo" />
                         <span className="brand-name cursor">togetherly</span>
                     </div>
 

@@ -59,7 +59,7 @@ const HomePage = () => {
                             {/* HEADER */}
                             <div className="team-channel-list__header gap-4">
                                 <div className="brand-container">
-                                    <img src="/logo.png" alt="Logo" className="brand-logo" />
+                                    <img src="/logo.svg" alt="Logo" className="brand-logo" />
                                     <span className="brand-name cursor">togetherly</span>
                                 </div>
                                 <div className="user-button-wrapper">
