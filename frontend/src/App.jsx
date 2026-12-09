@@ -4,7 +4,6 @@ import HomePage from './pages/HomePage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import CallPage from './pages/CallPage.jsx';
 import * as Sentry from "@sentry/react";
-import { use } from 'react';
 
 const SentryRoutes = Sentry.withSentryReactRouterV7Routing(Routes);
 const App = () => {
