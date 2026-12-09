@@ -74,3 +74,21 @@ export async function exportContextMarkdown(squadId) {
     });
     return response.data;
 }
+
+
+// ---- Personal access tokens (for AI tools) --------------------------------
+// The plain token is only in the create response; the list never contains it.
+export async function createAccessToken({ name, expiresInDays }) {
+    const response = await axiosInstance.post("/tokens", { name, expiresInDays });
+    return response.data;
+}
+
+export async function getAccessTokens() {
+    const response = await axiosInstance.get("/tokens");
+    return response.data.tokens;
+}
+
+export async function revokeAccessToken(tokenId) {
+    const response = await axiosInstance.delete(`/tokens/${tokenId}`);
+    return response.data;
+}
