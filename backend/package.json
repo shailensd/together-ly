@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "NODE_OPTIONS='--import ./instrument.mjs' nodemon src/server.js",
-    "start": "NODE_OPTIONS='--import ./instrument.mjs' node src/server.js"
+    "start": "NODE_OPTIONS='--import ./instrument.mjs' node src/server.js",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -17,11 +18,16 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^9.0.0",
     "inngest": "^3.54.0",
     "mongoose": "^9.1.1",
-    "stream-chat": "^9.28.0"
+    "stream-chat": "^9.28.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "nodemon": "^3.1.11",
+    "supertest": "^7.3.2",
+    "vitest": "^4.1.12"
   }
 }
