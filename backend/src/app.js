@@ -8,6 +8,7 @@ import * as Sentry from '@sentry/node';
 import { ENV } from './config/env.js';
 import { inngest, functions } from './config/inngest.js';
 import chatRoutes from './routes/chat.route.js';
+import squadRoutes from './routes/squad.route.js';
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/chat', chatRoutes);
+app.use('/api/squads', squadRoutes);
 
 Sentry.setupExpressErrorHandler(app);
 
