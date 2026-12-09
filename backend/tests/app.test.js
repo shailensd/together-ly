@@ -60,5 +60,10 @@ describe('app', () => {
         const statuses = [];
         for (let i = 0; i < 5; i++) statuses.push((await request(limitedApp).get('/api/chat/token').set('x-test-user', 'u')).status);
         expect(statuses).toEqual([200, 200, 200, 429, 429]);
+
+        // Behind the proxy, clients are told apart by the address the proxy reports, so one
+        // client hitting its limit must not lock out another.
+        const other = await request(limitedApp).get('/api/chat/token').set('x-test-user', 'u').set('X-Forwarded-For', '203.0.113.9');
+        expect(other.status).toBe(200);
     });
 });

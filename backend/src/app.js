@@ -14,6 +14,11 @@ import mcpRoutes from './routes/mcp.route.js';
 
 const app = express();
 
+// On Vercel the app sits behind exactly one proxy. Without this, every request appears to come
+// from the proxy's address, so all users would share one rate-limit bucket. One hop only:
+// trusting more would let a client forge X-Forwarded-For to dodge the limit.
+app.set('trust proxy', 1);
+
 app.use(helmet());
 app.use(express.json({ limit: '100kb' }));
 app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }));
