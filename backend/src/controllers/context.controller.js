@@ -3,6 +3,7 @@ import { ContextEntry, MAX_CONTEXT_TEXT, MAX_ACTIVE_ENTRIES_PER_SQUAD } from '..
 import { User } from '../models/user.model.js';
 import { getSquadMessage } from '../config/stream.js';
 import { findSecrets } from '../utils/secrets.js';
+import { findContextEntries } from '../services/context.service.js';
 import { buildContextMarkdown } from '../utils/contextMarkdown.js';
 
 export const addContext = async (req, res) => {
@@ -68,13 +69,7 @@ export const addContext = async (req, res) => {
     res.status(201).json({ entry });
 };
 
-const findEntries = (req) => {
-    const { tag, since, limit } = req.validatedQuery ?? {};
-    const filter = { squadId: req.squad._id, status: 'active' };
-    if (tag) filter.tag = tag;
-    if (since) filter.createdAt = { $gt: since };
-    return ContextEntry.find(filter).sort({ createdAt: 1 }).limit(limit ?? 100);
-};
+const findEntries = (req) => findContextEntries(req.squad._id, req.validatedQuery);
 
 export const listContext = async (req, res) => {
     const entries = await findEntries(req);

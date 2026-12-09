@@ -9,6 +9,8 @@ import { ENV } from './config/env.js';
 import { inngest, functions } from './config/inngest.js';
 import chatRoutes from './routes/chat.route.js';
 import squadRoutes from './routes/squad.route.js';
+import tokenRoutes from './routes/token.route.js';
+import mcpRoutes from './routes/mcp.route.js';
 
 const app = express();
 
@@ -25,6 +27,10 @@ app.get('/api/inngest', inngestHandler);
 app.post('/api/inngest', inngestHandler);
 app.put('/api/inngest', inngestHandler);
 
+// MCP is called by AI tools with a personal access token, not a Clerk session, so it is
+// mounted before the Clerk middleware and has its own rate limit.
+app.use('/mcp', rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false }), mcpRoutes);
+
 app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use(clerkMiddleware()); // req.auth will be set
 
@@ -34,6 +40,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/chat', chatRoutes);
 app.use('/api/squads', squadRoutes);
+app.use('/api/tokens', tokenRoutes);
 
 Sentry.setupExpressErrorHandler(app);
 
