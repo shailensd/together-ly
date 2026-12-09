@@ -134,7 +134,8 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 ### Squads
 - `POST /api/squads`, `GET /api/squads/:id`, `PATCH /api/squads/:id`, `POST /api/squads/:id/close`
 - `GET /api/squads/discover`
-- `POST /api/squads/:id/join`, `POST /api/squads/:id/members/:userId/approve`, `DELETE /api/squads/:id/members/:userId`
+- `POST /api/squads/join` (body: `{ inviteCode }`; the code is a secret, so it travels in the body, not the URL), `POST /api/squads/:id/members/:userId/approve`, `DELETE /api/squads/:id/members/:userId` (owner removes anyone; a member can remove only themselves)
+- `GET /api/squads` (my squads), `GET /api/squads/:id/members` (owner also sees pending requests)
 
 ### Context
 - `POST /api/squads/:id/context` (from a message)

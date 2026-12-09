@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+// Mongo ObjectIds are 24 hex characters. Checking the shape up front means a
+// malformed id gets a clean 400 instead of a Mongoose CastError (500).
+const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+
+// Clerk user ids look like "user_2abc..."; we only require a sane bounded string.
+const userId = z.string().min(1).max(128);
+
+const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+
+export const createSquadBody = z.object({
+    title: z.string().trim().min(1).max(80),
+    goal: z.string().trim().min(1).max(500),
+    deadline: z.coerce
+        .date()
+        .refine((d) => d.getTime() > Date.now(), 'Deadline must be in the future')
+        .refine((d) => d.getTime() < Date.now() + ONE_YEAR_MS, 'Deadline must be within a year'),
+    maxMembers: z.number().int().min(2).max(6).default(6),
+    rolesNeeded: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+    visibility: z.enum(['invite_only', 'discoverable']).default('invite_only'),
+});
+
+export const joinSquadBody = z.object({
+    inviteCode: z.string().length(32).regex(/^[a-f\d]+$/i),
+});
+
+export const squadIdParams = z.object({ id: objectId });
+
+export const squadMemberParams = z.object({ id: objectId, userId });

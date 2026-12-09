@@ -38,3 +38,34 @@ export const addUserToPublicChannels = async (newUserId) => {
         await channel.addMembers([newUserId]);
     }
 };
+
+// ---- Squad channels -------------------------------------------------------
+// The backend owns squad channels: only the server (which holds the Stream
+// secret) creates them and adds/removes members, so our database membership
+// is the single source of truth for who can read a squad's chat.
+
+export const squadChannelId = (squadId) => `squad-${squadId}`;
+
+export const createSquadChannel = async ({ squadId, name, ownerId }) => {
+    const channelId = squadChannelId(squadId);
+    const channel = streamClient.channel('messaging', channelId, {
+        name,
+        created_by_id: ownerId,
+        members: [ownerId],
+        squadId: squadId.toString(),
+    });
+    await channel.create();
+    return channelId;
+};
+
+export const addSquadChannelMember = async (squadId, userId) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).addMembers([userId]);
+};
+
+export const removeSquadChannelMember = async (squadId, userId) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).removeMembers([userId]);
+};
+
+export const deleteSquadChannel = async (squadId) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).delete();
+};
