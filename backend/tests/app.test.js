@@ -11,6 +11,7 @@ vi.mock('@clerk/express', () => ({
 vi.mock('../src/config/stream.js', () => ({
     generateStreamToken: (id) => `token-for-${id}`,
     upsertStreamUser: vi.fn(),
+    getSquadMessage: vi.fn(),
     deleteStreamUser: vi.fn(),
 }));
 

@@ -54,6 +54,7 @@ Non-members must never read squad chat, context, or tasks.
 ### 5.1 Context entry
 - `squadId`, `senderId`, `senderName` (snapshot), `text`, `sourceMessageId`, `sourceTimestamp`
 - `addedBy`, `addedAt`, `tag`, `status` (active, superseded, removed), `supersededBy`
+- The client sends only the Stream `messageId` (and a tag). The server fetches the message from Stream and takes the text, sender and timestamp from there, and verifies the message belongs to the squad's channel, so quotes cannot be forged.
 - Text is copied at add time. Later edits or deletion of the chat message do not silently change context; the entry can show "source edited".
 
 ### 5.2 Delivery to local LLMs
@@ -138,7 +139,7 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 - `GET /api/squads` (my squads), `GET /api/squads/:id/members` (owner also sees pending requests)
 
 ### Context
-- `POST /api/squads/:id/context` (from a message)
+- `POST /api/squads/:id/context` (body: `{ messageId, tag }`; text and sender come from Stream, not the client)
 - `GET /api/squads/:id/context?tag=&since=&limit=`
 - `PATCH /api/squads/:id/context/:entryId` (edit, tag, supersede)
 - `DELETE /api/squads/:id/context/:entryId` (soft remove)

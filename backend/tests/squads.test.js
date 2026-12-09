@@ -21,6 +21,7 @@ const stream = vi.hoisted(() => ({
     addSquadChannelMember: vi.fn(async () => {}),
     removeSquadChannelMember: vi.fn(async () => {}),
     deleteSquadChannel: vi.fn(async () => {}),
+    getSquadMessage: vi.fn(async () => null),
 }));
 vi.mock('../src/config/stream.js', () => stream);
 
