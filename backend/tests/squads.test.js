@@ -17,7 +17,6 @@ const stream = vi.hoisted(() => ({
     generateStreamToken: vi.fn((id) => `token-for-${id}`),
     upsertStreamUser: vi.fn(),
     deleteStreamUser: vi.fn(),
-    addUserToPublicChannels: vi.fn(),
     createSquadChannel: vi.fn(async ({ squadId }) => `squad-${squadId}`),
     addSquadChannelMember: vi.fn(async () => {}),
     removeSquadChannelMember: vi.fn(async () => {}),
