@@ -12,4 +12,7 @@ export const ENV = {
     INNGEST_EVENT_KEY: process.env.INNGEST_EVENT_KEY,
     INNGEST_SIGNING_KEY: process.env.INNGEST_SIGNING_KEY,
     CLIENT_URL: process.env.CLIENT_URL,
+    // Requests per minute per IP. Defaults are deliberately modest; tests raise them.
+    API_RATE_LIMIT: Number(process.env.API_RATE_LIMIT) || 120,
+    MCP_RATE_LIMIT: Number(process.env.MCP_RATE_LIMIT) || 60,
 };

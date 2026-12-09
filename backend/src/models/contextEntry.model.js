@@ -22,6 +22,8 @@ const contextEntrySchema = new mongoose.Schema(
         // Removal is "soft": the row stays so we keep an audit trail.
         status: { type: String, enum: CONTEXT_STATUSES, default: 'active' },
         supersededBy: { type: mongoose.Schema.Types.ObjectId, ref: 'ContextEntry' },
+        // Set when the text was re-read from Stream after the original author edited the message.
+        refreshedAt: { type: Date },
     },
     { timestamps: true }
 );

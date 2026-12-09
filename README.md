@@ -72,6 +72,10 @@ NODE_ENV=development
 # Frontend origin allowed by CORS
 CLIENT_URL=http://localhost:5173
 
+# Optional: requests per minute per IP (defaults shown)
+# API_RATE_LIMIT=120
+# MCP_RATE_LIMIT=60
+
 # MongoDB (use one of the following)
 # For local MongoDB:
 MONGODB_URI=mongodb://localhost:27017/togetherly

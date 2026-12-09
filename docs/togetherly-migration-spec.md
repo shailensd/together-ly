@@ -142,7 +142,9 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 ### Context
 - `POST /api/squads/:id/context` (body: `{ messageId, tag }`; text and sender come from Stream, not the client)
 - `GET /api/squads/:id/context?tag=&since=&limit=`
-- `PATCH /api/squads/:id/context/:entryId` (edit, tag, supersede)
+- `PATCH /api/squads/:id/context/:entryId` (body: `{ tag }`; the tag is the only editable field, see 5.1)
+- `POST /api/squads/:id/context/:entryId/supersede` (body: `{ supersededBy }`), `.../restore`, `.../refresh` (re-read the original chat message from Stream)
+- `GET /api/squads/:id/context?includeSuperseded=true` (people can see replaced entries; MCP and the markdown export never include them)
 - `DELETE /api/squads/:id/context/:entryId` (soft remove)
 - `GET /api/squads/:id/context/export.md`
 - `POST /api/squads/:id/summary/generate`, `POST /api/squads/:id/summary/:summaryId/accept`
@@ -188,8 +190,9 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 - Setup docs for Claude Code and Cursor.
 
 ### Phase 4: Context quality
-- Edit, tags, supersede, "source edited" indicator.
-- Optional owner approval of entries (off by default).
+- Tags editable; entries can be superseded by a newer active entry and restored. Superseded entries are hidden from the MCP tools and the export, visible to people on request. Removing a replacement restores the entries it replaced.
+- Refresh from source: if the original author edited the chat message, a member can pull the new text from Stream (same secret and length rules as adding). The text is never editable by hand, so a quote attributed to a teammate cannot be forged. This replaces the originally planned "edit" and the passive "source edited" indicator, which would have needed a Stream webhook or a Stream call per entry on every list.
+- Not built yet: optional owner approval of entries (off by default). It needs squad settings (a `PATCH /api/squads/:id` endpoint) and a `pending` entry state, so it is a separate piece of work.
 
 ### Phase 5: Structuring
 - Inngest job + LLM API; proposal/diff/accept flow; conflict flags; `get_structured_summary` tool.

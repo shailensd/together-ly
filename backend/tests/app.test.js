@@ -16,6 +16,7 @@ vi.mock('../src/config/stream.js', () => ({
 }));
 
 const { default: app } = await import('../src/app.js');
+const { ENV } = await import('../src/config/env.js');
 
 describe('app', () => {
     it('serves the health route with security headers', async () => {
@@ -45,5 +46,19 @@ describe('app', () => {
             const res = await request(app)[method]('/api/inngest');
             expect(res.status).toBe(404);
         }
+    });
+
+    it('enforces the API rate limit', async () => {
+        // A separate app instance with a tiny limit, so the shared test config does not hide this.
+        // Re-importing the app re-registers the Mongoose models, which Mongoose forbids, so clear them first.
+        const mongoose = (await import('mongoose')).default;
+        Object.keys(mongoose.models).forEach((name) => mongoose.deleteModel(name));
+        vi.resetModules();
+        process.env.API_RATE_LIMIT = '3';
+        const { default: limitedApp } = await import('../src/app.js');
+        process.env.API_RATE_LIMIT = String(ENV.API_RATE_LIMIT);
+        const statuses = [];
+        for (let i = 0; i < 5; i++) statuses.push((await request(limitedApp).get('/api/chat/token').set('x-test-user', 'u')).status);
+        expect(statuses).toEqual([200, 200, 200, 429, 429]);
     });
 });
