@@ -40,6 +40,9 @@ if (!PUBLISHABLE_KEY) {
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
+  // Without this Sentry labels everything "production", so local dev errors mix with real ones.
+  // MODE is "development" under `vite` and "production" in a built deploy.
+  environment: import.meta.env.MODE,
   integrations: [
     Sentry.reactRouterV7BrowserTracingIntegration({
       useEffect: React.useEffect,
