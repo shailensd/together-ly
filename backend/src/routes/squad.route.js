@@ -8,8 +8,23 @@ import {
     squadIdParams,
     squadMemberParams,
 } from '../validators/squad.validator.js';
-import { addContextBody, contextEntryParams, listContextQuery } from '../validators/context.validator.js';
-import { addContext, listContext, removeContext, exportContext } from '../controllers/context.controller.js';
+import {
+    addContextBody,
+    contextEntryParams,
+    listContextQuery,
+    updateTagBody,
+    supersedeBody,
+} from '../validators/context.validator.js';
+import {
+    addContext,
+    listContext,
+    removeContext,
+    exportContext,
+    updateContextTag,
+    supersedeContext,
+    restoreContext,
+    refreshContext,
+} from '../controllers/context.controller.js';
 import {
     createSquad,
     listMySquads,
@@ -53,6 +68,20 @@ router.get(
     requireSquadMember,
     exportContext
 );
+router.patch(
+    '/:id/context/:entryId',
+    validate({ params: contextEntryParams, body: updateTagBody }),
+    requireSquadMember,
+    updateContextTag
+);
+router.post(
+    '/:id/context/:entryId/supersede',
+    validate({ params: contextEntryParams, body: supersedeBody }),
+    requireSquadMember,
+    supersedeContext
+);
+router.post('/:id/context/:entryId/restore', validate({ params: contextEntryParams }), requireSquadMember, restoreContext);
+router.post('/:id/context/:entryId/refresh', validate({ params: contextEntryParams }), requireSquadMember, refreshContext);
 router.delete('/:id/context/:entryId', validate({ params: contextEntryParams }), requireSquadMember, removeContext);
 
 export default router;

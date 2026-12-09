@@ -29,9 +29,9 @@ app.put('/api/inngest', inngestHandler);
 
 // MCP is called by AI tools with a personal access token, not a Clerk session, so it is
 // mounted before the Clerk middleware and has its own rate limit.
-app.use('/mcp', rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false }), mcpRoutes);
+app.use('/mcp', rateLimit({ windowMs: 60 * 1000, limit: ENV.MCP_RATE_LIMIT, standardHeaders: 'draft-7', legacyHeaders: false }), mcpRoutes);
 
-app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false }));
+app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: ENV.API_RATE_LIMIT, standardHeaders: 'draft-7', legacyHeaders: false }));
 app.use(clerkMiddleware()); // req.auth will be set
 
 app.get('/', (req, res) => {

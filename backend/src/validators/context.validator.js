@@ -15,4 +15,9 @@ export const listContextQuery = z.object({
     tag: z.enum(CONTEXT_TAGS).optional(),
     since: z.coerce.date().optional(),
     limit: z.coerce.number().int().min(1).max(200).default(100),
+    includeSuperseded: z.stringbool().default(false),
 });
+
+export const updateTagBody = z.object({ tag: z.enum(CONTEXT_TAGS) });
+
+export const supersedeBody = z.object({ supersededBy: objectId });
