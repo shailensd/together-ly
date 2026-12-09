@@ -12,7 +12,6 @@ vi.mock('../src/config/stream.js', () => ({
     generateStreamToken: (id) => `token-for-${id}`,
     upsertStreamUser: vi.fn(),
     deleteStreamUser: vi.fn(),
-    addUserToPublicChannels: vi.fn(),
 }));
 
 const { default: app } = await import('../src/app.js');

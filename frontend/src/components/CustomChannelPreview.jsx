@@ -2,10 +2,6 @@ import { HashIcon } from "lucide-react";
 
 const CustomChannelPreview = ({ channel, setActiveChannel, activeChannel }) => {
     const isActive = activeChannel && activeChannel.id === channel.id;
-    const isDM = channel.data.member_count === 2 && channel.data.id.includes("user_");
-
-    if (isDM) return null;
-
     const unreadCount = channel.countUnread();
 
     return (
@@ -17,7 +13,7 @@ const CustomChannelPreview = ({ channel, setActiveChannel, activeChannel }) => {
                 }`}
         >
             <HashIcon className="w-4 h-4 text-[#9b9b9b] mr-2" />
-            <span className="str-chat__channel-preview-messenger-name flex-1">{channel.data.id}</span>
+            <span className="str-chat__channel-preview-messenger-name flex-1">{channel.data.name ?? channel.data.id}</span>
 
             {unreadCount > 0 && (
                 <span className="flex items-center justify-center ml-2 size-4 text-xs rounded-full bg-red-500 ">
