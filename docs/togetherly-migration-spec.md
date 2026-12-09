@@ -59,8 +59,9 @@ Non-members must never read squad chat, context, or tasks.
 
 ### 5.2 Delivery to local LLMs
 Primary: **remote MCP server** (streamable HTTP, stateless) exposing:
-- `get_team_context({ tags?, since?, limit? })`
-- `get_squad_info()` (goal, deadline, members, roles)
+- `list_squads()` (the squads the token owner belongs to, with ids; added because agents need ids for the other tools)
+- `get_team_context({ squadId, tag?, since?, limit? })`
+- `get_squad_info({ squadId })` (goal, deadline, members, roles)
 - Later: `get_structured_summary()`, `add_context_note()` (write, behind a flag)
 
 Fallback: export as markdown (button in UI, and a `.togetherly/context.md` download) for tools without MCP.
@@ -147,8 +148,9 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 - `POST /api/squads/:id/summary/generate`, `POST /api/squads/:id/summary/:summaryId/accept`
 
 ### Tokens and MCP
-- `POST /api/tokens`, `GET /api/tokens`, `DELETE /api/tokens/:id`
-- `POST /mcp` (MCP endpoint, token-authenticated)
+- `POST /api/tokens` (Clerk session only; returns the plain token once), `GET /api/tokens`, `DELETE /api/tokens/:id` (revoke). Token management never accepts a personal access token, so a leaked token cannot mint more.
+- `POST /mcp` (MCP endpoint, stateless, `Authorization: Bearer tgl_...`; GET and DELETE return 405)
+- Tokens: SHA-256 hashed at rest, 90-day default expiry (1-365 days), at most 10 active per user.
 
 ### Existing
 - `GET /api/chat/token` stays; token issuance additionally verifies squad membership when channels are squad-scoped.
