@@ -66,8 +66,11 @@ Create a `.env` file in the `backend` directory:
 
 ```env
 # Server
-PORT=5000
+PORT=5001
 NODE_ENV=development
+
+# Frontend origin allowed by CORS
+CLIENT_URL=http://localhost:5173
 
 # MongoDB (use one of the following)
 # For local MongoDB:
@@ -101,8 +104,8 @@ npm install
 Create a `.env` file in the `frontend` directory:
 
 ```env
-# API
-VITE_API_URL=http://localhost:5000
+# API (must end with /api)
+VITE_API_BASE_URL=http://localhost:5001/api
 
 # Clerk
 VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
@@ -130,7 +133,7 @@ npm run dev
 
 The application will be available at:
 - Frontend: `http://localhost:5173`
-- Backend: `http://localhost:5000`
+- Backend: `http://localhost:5001`
 
 ## 📦 Project Structure
 
@@ -214,7 +217,7 @@ Make sure to add all environment variables in the Vercel dashboard for each proj
 
 Update your frontend `.env` to point to your production backend:
 ```env
-VITE_API_URL=https://your-backend.vercel.app
+VITE_API_BASE_URL=https://your-backend.vercel.app/api
 ```
 
 ## 🔑 API Endpoints

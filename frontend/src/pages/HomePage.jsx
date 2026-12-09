@@ -15,10 +15,11 @@ import {
 } from "stream-chat-react";
 
 import "../styles/stream-chat-theme.css";
-import { KeyRoundIcon, PlusIcon, UsersIcon } from "lucide-react";
+import { KeyRoundIcon, PlugIcon, PlusIcon, UsersIcon } from "lucide-react";
 import CreateSquadModal from "../components/CreateSquadModal";
 import JoinSquadModal from "../components/JoinSquadModal";
 import AddToContextModal from "../components/AddToContextModal";
+import AccessTokensModal from "../components/AccessTokensModal";
 import CustomChannelPreview from "../components/CustomChannelPreview";
 import CustomChannelHeader from "../components/CustomChannelHeader";
 
@@ -26,6 +27,7 @@ const HomePage = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
     const [contextMessage, setContextMessage] = useState(null);
+    const [isTokensModalOpen, setIsTokensModalOpen] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
@@ -74,6 +76,10 @@ const HomePage = () => {
                                     <button onClick={() => setIsJoinModalOpen(true)} className="create-channel-btn mt-2">
                                         <KeyRoundIcon className="size-4" />
                                         <span>Join with code</span>
+                                    </button>
+                                    <button onClick={() => setIsTokensModalOpen(true)} className="create-channel-btn mt-2">
+                                        <PlugIcon className="size-4" />
+                                        <span>Connect AI tools</span>
                                     </button>
                                 </div>
 
@@ -143,6 +149,7 @@ const HomePage = () => {
                         onClose={() => setContextMessage(null)}
                     />
                 )}
+                {isTokensModalOpen && <AccessTokensModal onClose={() => setIsTokensModalOpen(false)} />}
                 {isJoinModalOpen && <JoinSquadModal onClose={() => setIsJoinModalOpen(false)} />}
             </Chat>
         </div>
