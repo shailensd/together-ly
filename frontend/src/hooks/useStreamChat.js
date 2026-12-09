@@ -27,7 +27,10 @@ export const useStreamChat = () => {
     });
 
     // init stream chat client
-    // init stream chat client
+    const userName =
+        user?.fullName ?? user?.username ?? user?.primaryEmailAddress?.emailAddress ?? user?.id;
+    const userImage = user?.imageUrl ?? undefined;
+
     useEffect(() => {
         if (!tokenData?.token || !user?.id || !STREAM_API_KEY) return;
 
@@ -39,9 +42,8 @@ export const useStreamChat = () => {
                 await client.connectUser(
                     {
                         id: user.id,
-                        name:
-                            user.fullName ?? user.username ?? user.primaryEmailAddress?.emailAddress ?? user.id,
-                        image: user.imageUrl ?? undefined,
+                        name: userName,
+                        image: userImage,
                     },
                     tokenData.token
                 );
@@ -68,7 +70,7 @@ export const useStreamChat = () => {
             cancelled = true;
             client.disconnectUser();
         };
-    }, [tokenData?.token, user?.id]);
+    }, [tokenData?.token, user?.id, userName, userImage]);
 
     return { chatClient, isLoading, error };
 };

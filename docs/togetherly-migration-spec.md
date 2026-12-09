@@ -1,0 +1,230 @@
+# Togetherly Squads: Shared-Context Collaboration for Teams
+
+> The previous version of this spec (child-focused safe collaboration) is archived in `togetherly-kids-safe-spec.archived.md`. That direction is dropped.
+
+## 1. Purpose
+
+Migrate Togetherly from a general-purpose chat and video app into a collaboration platform for small, time-boxed teams (hackathons, study groups, game jams, side projects) where **chat becomes curated shared context for every teammate's local LLM**.
+
+Product promise:
+
+> Talk with your team, click "Add to context" on what matters, and every teammate's AI assistant works from the same up-to-date source of truth.
+
+## 2. Product concept
+
+### 2.1 Squads
+A squad is a small team (3-6 people) with a goal and a deadline. It is not an endless channel.
+
+Lifecycle: **Spark** (goal, deadline, roles, size) -> **Assemble** (join requests, owner approval) -> **Work** (chat, call, tasks, context) -> **Ship** (retro, optional publish) -> **Archive** (read-only).
+
+### 2.2 Shared context (the headline feature)
+- Every chat message has an **Add to context** action.
+- Adding creates a **context entry**: sender name, message text, original timestamp, who added it, link to the source message.
+- The squad's context store is readable by every member's local LLM tooling.
+- Later, an LLM API structures raw entries into Decisions, Requirements, API contracts, Open questions and Tasks, with conflicts flagged.
+
+### 2.3 Non-goals
+- Open public discovery or social feed
+- Streaks, leaderboards, follower counts
+- Automatically ingesting the whole chat into context (curation is the point)
+- Replacing Git, issue trackers, or the local AI tools themselves
+
+## 3. Personas and permissions
+
+| Role | Can |
+|---|---|
+| Owner | Create/close squad, approve members, edit/remove any context entry, approve proposed entries (only if the optional approval setting is enabled), manage tokens policy |
+| Member | Chat, call, manage own tasks, add to context, edit/supersede own entries, create personal access tokens |
+| Applicant | Request to join, see public spark card only |
+
+Non-members must never read squad chat, context, or tasks.
+
+## 4. Core user journeys
+
+1. **Create spark:** owner sets goal, deadline, size cap, roles needed.
+2. **Join:** applicant requests, owner approves, membership is created and the user is added to the squad's Stream channel.
+3. **Add to context:** member hovers a message, clicks Add to context, optionally picks a tag (decision, spec, blocker, note). Entry appears in the context panel for all members.
+4. **Use in local LLM:** member connects the Togetherly MCP server to Claude Code, Cursor, or similar. The agent calls `get_team_context` and receives current entries.
+5. **Maintain context:** members edit, tag, or mark an entry **superseded by** another.
+6. **Structure (phase 4):** a scheduled or on-demand job produces a structured summary; a human reviews a diff and accepts or rejects it.
+7. **Ship:** deadline or manual close triggers retro prompt and archive.
+
+## 5. Context system design
+
+### 5.1 Context entry
+- `squadId`, `senderId`, `senderName` (snapshot), `text`, `sourceMessageId`, `sourceTimestamp`
+- `addedBy`, `addedAt`, `tag`, `status` (active, superseded, removed), `supersededBy`
+- Text is copied at add time. Later edits or deletion of the chat message do not silently change context; the entry can show "source edited".
+
+### 5.2 Delivery to local LLMs
+Primary: **remote MCP server** (streamable HTTP, stateless) exposing:
+- `get_team_context({ tags?, since?, limit? })`
+- `get_squad_info()` (goal, deadline, members, roles)
+- Later: `get_structured_summary()`, `add_context_note()` (write, behind a flag)
+
+Fallback: export as markdown (button in UI, and a `.togetherly/context.md` download) for tools without MCP.
+
+Auth: per-user **personal access tokens** (random, shown once, stored hashed, revocable, scoped to squads the user belongs to). Clerk session tokens are not suitable for local agents.
+
+### 5.3 Structuring (phase 4)
+- Background job (Inngest) calls an LLM API with active entries and the previous summary.
+- Output sections: Decisions, Requirements, API contracts, Open questions, Tasks, Conflicts.
+- Every summary line cites source entry IDs. Raw entries are never deleted by structuring.
+- Output is stored as a proposal; a member accepts it to publish as the squad's current summary.
+
+### 5.4 Risks and mitigations
+| Risk | Mitigation |
+|---|---|
+| Prompt injection via teammate messages reaching other people's agents | MCP output wraps entries as untrusted quoted data with a standing instruction header; entries go live immediately (trusted team), so safety relies on attribution, easy removal by any member or the owner, an optional per-squad approval setting (off by default), and no write tools by default |
+| Secrets pasted into chat | Pattern scan (API keys, tokens, private keys) before add; warn and block |
+| Stale or contradictory context | Edit, remove, supersede; conflict flags in structuring; timestamps in all output |
+| Context too large for local windows | Tags, `since`, `limit`; structured summary as compact alternative |
+| Token leakage | Hashed storage, revoke, last-used display, rate limits |
+
+## 6. Tech stack review
+
+### 6.1 Keep
+| Tool | Decision | Reason |
+|---|---|---|
+| React 19, Vite, Tailwind 4, React Router 7, TanStack Query | Keep | Fine for this scope |
+| Clerk | Keep | Auth works; handles users. Squads stay in our own DB (do not use Clerk Organizations; squads are ephemeral and need custom rules) |
+| Stream Chat | Keep for MVP | Custom message actions make "Add to context" cheap. Context entries copy message text into our DB, so we are not locked in. Verify Stream plan limits and pricing before launch |
+| Stream Video | Keep, optional | Already integrated; low priority |
+| MongoDB + Mongoose | Keep | Document model suits entries and summaries. Atlas vector search is available later if semantic retrieval is needed |
+| Express 5 | Keep | Adequate; add validation and rate limiting |
+| Inngest | Keep, expand | Scheduled standups, deadline reminders, auto-archive, and LLM structuring jobs with retries |
+| Sentry | Keep | |
+| Vercel | Keep for MVP | Stateless MCP over HTTP works on serverless. Revisit if long-lived connections (SSE streams, websockets from our backend) become necessary |
+
+### 6.2 Add
+| Addition | Purpose |
+|---|---|
+| `@modelcontextprotocol/sdk` | MCP server (streamable HTTP, stateless), mounted in the Express app or as a separate Vercel function |
+| Zod | Request validation on all new endpoints |
+| `express-rate-limit` and `helmet` | Rate limiting (especially token and MCP routes) and security headers |
+| Vitest + Supertest | Backend and permission tests; none exist today |
+| Anthropic API (via official SDK) | Phase 4 structuring; use a smaller model for condensation, keep model ID in config |
+| Secret scanner (small regex module first) | Pre-add secret detection |
+
+### 6.3 Consider later, not now
+- TypeScript migration (useful once shared types between API and MCP grow; not required for MVP)
+- Replacing Stream Chat with a self-hosted chat (Socket.io + Mongo) if cost or control becomes a problem
+- OAuth for MCP instead of personal access tokens
+- A small CLI (`npx togetherly sync`) for writing context into repo files
+
+### 6.4 Remove or restrict
+- Public discoverable channels and auto-join of every new user (`addUserToPublicChannels`)
+- Global user list / unrestricted DMs (replace with squad-member lists)
+- `/debug-sentry` route
+- Unused imports and lint failures in the frontend
+
+## 7. Data model
+
+- **User:** `clerkId`, `email`, `name`, `image` (existing)
+- **Squad:** `ownerId`, `title`, `goal`, `deadline`, `maxMembers`, `rolesNeeded[]`, `status` (open, active, closed, archived), `streamChannelId`, `visibility` (`invite_only` by default, or `discoverable`), `inviteCode`
+- **Membership:** `squadId`, `userId`, `role` (owner, member), `status` (requested, active, removed), `joinedAt`
+- **ContextEntry:** see 5.1
+- **ContextSummary:** `squadId`, `content` (structured), `sourceEntryIds[]`, `status` (proposed, accepted, rejected), `generatedAt`, `model`
+- **Task:** `squadId`, `title`, `ownerId`, `status` (todo, doing, done)
+- **ApiToken:** `userId`, `hash`, `name`, `createdAt`, `lastUsedAt`, `revokedAt`
+- **Retro:** `squadId`, `userId`, `text`, `wouldTeamAgain[]`
+
+## 8. API outline
+
+### Squads
+- `POST /api/squads`, `GET /api/squads/:id`, `PATCH /api/squads/:id`, `POST /api/squads/:id/close`
+- `GET /api/squads/discover`
+- `POST /api/squads/:id/join`, `POST /api/squads/:id/members/:userId/approve`, `DELETE /api/squads/:id/members/:userId`
+
+### Context
+- `POST /api/squads/:id/context` (from a message)
+- `GET /api/squads/:id/context?tag=&since=&limit=`
+- `PATCH /api/squads/:id/context/:entryId` (edit, tag, supersede)
+- `DELETE /api/squads/:id/context/:entryId` (soft remove)
+- `GET /api/squads/:id/context/export.md`
+- `POST /api/squads/:id/summary/generate`, `POST /api/squads/:id/summary/:summaryId/accept`
+
+### Tokens and MCP
+- `POST /api/tokens`, `GET /api/tokens`, `DELETE /api/tokens/:id`
+- `POST /mcp` (MCP endpoint, token-authenticated)
+
+### Existing
+- `GET /api/chat/token` stays; token issuance additionally verifies squad membership when channels are squad-scoped.
+
+## 9. Security and privacy requirements
+
+1. Every squad route and MCP tool checks active membership server-side.
+2. Chat channel membership is controlled by the backend; clients cannot create arbitrary channels or add themselves.
+3. Personal access tokens: hashed at rest, shown once, revocable, rate limited.
+4. All new inputs validated with Zod; output sizes capped.
+5. MCP responses mark entries as untrusted user content.
+6. Secret scan on add and on export.
+7. Archived squads: context retained per owner policy; deleting an account removes its tokens and anonymizes its entries (see section 12, decision 3).
+8. No secrets in logs or Sentry payloads.
+
+## 10. Migration plan
+
+### Phase 0: Cleanup
+- Fix frontend lint failures and unused imports; remove `/debug-sentry`.
+- Add Vitest/Supertest, Zod, helmet, rate limiting.
+
+### Phase 1: Squads
+- Squad and Membership models, owner/member permission middleware.
+- Replace public channels and global user list with squad-scoped channels and member lists.
+- Spark builder (adapt `CreateChannelModal`), Discover page, join/approve flow.
+- Remove `addUserToPublicChannels` auto-join.
+
+### Phase 2: Context MVP
+- Add to context message action, context entries, context panel, markdown export.
+- Secret scan, soft remove.
+
+### Phase 3: MCP
+- Personal access tokens, token management UI.
+- MCP server with `get_team_context` and `get_squad_info`.
+- Setup docs for Claude Code and Cursor.
+
+### Phase 4: Context quality
+- Edit, tags, supersede, "source edited" indicator.
+- Optional owner approval of entries (off by default).
+
+### Phase 5: Structuring
+- Inngest job + LLM API; proposal/diff/accept flow; conflict flags; `get_structured_summary` tool.
+
+### Phase 6: Squad rhythm
+- Task board, daily standup prompts, deadline countdown and reminders, auto-archive, retro, profile of shipped squads.
+
+## 11. MVP scope
+
+**Included:** squads with approval, squad chat and call, Add to context, context panel, markdown export, personal access tokens, read-only MCP server.
+
+**Deferred:** LLM structuring, task board, Discover polish, retros and profiles, write tools in MCP, OAuth, CLI.
+
+First vertical slice:
+
+> One owner creates a squad, three members join, one member adds two chat messages to context, and another member's Claude Code instance reads them through the MCP server.
+
+## 12. Open decisions
+
+1. ~~Do entries go live immediately or require owner approval?~~ **Decided:** entries go live immediately. Teams are trusted and expected to add sensibly. Owner approval stays as an optional per-squad setting, off by default.
+2. Is context visible to all members equally, or are there private per-member notes?
+3. ~~What happens to a departing member's entries?~~ **Decided:** entries are kept with the author's name, so shared context does not silently lose decisions. Exception: if a member deletes their account, their entries are anonymized (name replaced with "Former member") and the text is kept, unless the owner removes them.
+4. Retention period for archived squads and their context.
+5. ~~Are squads public in Discover by default, or invite-only?~~ **Decided:** invite-only by default. The owner can opt a squad into Discover, which then shows only the public spark card (goal, deadline, open roles). Joining a Discover squad still requires owner approval.
+6. Is Stream's pricing acceptable at target scale, or should chat be self-hosted?
+7. Hosting: stay on Vercel or move the MCP endpoint elsewhere?
+8. Which LLM provider and model for structuring, and who pays for usage?
+
+## 13. Testing strategy
+
+- **Permissions:** non-members cannot read squads, context, tasks, or call MCP tools for them; removed members lose access immediately including tokens' squad scope.
+- **Context:** entries copy text correctly; superseded and removed entries are excluded from default MCP output.
+- **Security:** token hashing, revocation, rate limits; injection test fixtures (messages containing instructions) confirm MCP output framing.
+- **Secrets:** scanner catches common key formats.
+- **Structuring (later):** every output line cites a source entry; conflicts are flagged on seeded contradictory inputs.
+
+## 14. Success measures
+
+- Squads that reach a ship/close state, not messages sent
+- Share of squads with at least one MCP-connected member
+- Context entries used (retrieved by MCP) per entry added
+- Teammates reporting fewer "I didn't know we decided that" moments (survey)

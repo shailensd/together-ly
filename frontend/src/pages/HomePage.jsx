@@ -1,5 +1,5 @@
 import { UserButton } from "@clerk/clerk-react";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useStreamChat } from "../hooks/useStreamChat";
 import PageLoader from "../components/PageLoader";
@@ -23,21 +23,16 @@ import CustomChannelHeader from "../components/CustomChannelHeader";
 
 const HomePage = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [activeChannel, setActiveChannel] = useState(null);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
 
-    // set active channel from URL params
-    useEffect(() => {
-        if (chatClient) {
-            const channelId = searchParams.get("channel");
-            if (channelId) {
-                const channel = chatClient.channel("messaging", channelId);
-                setActiveChannel(channel);
-            }
-        }
-    }, [chatClient, searchParams]);
+    // derive the active channel from the URL params
+    const channelId = searchParams.get("channel");
+    const activeChannel = useMemo(
+        () => (chatClient && channelId ? chatClient.channel("messaging", channelId) : null),
+        [chatClient, channelId]
+    );
 
     // todo: handle this with a better component
     if (error) return <p>Something went wrong...</p>;
