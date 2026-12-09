@@ -15,14 +15,15 @@ import {
 } from "stream-chat-react";
 
 import "../styles/stream-chat-theme.css";
-import { HashIcon, PlusIcon, UsersIcon } from "lucide-react";
-import CreateChannelModal from "../components/CreateChannelModal";
+import { KeyRoundIcon, PlusIcon, UsersIcon } from "lucide-react";
+import CreateSquadModal from "../components/CreateSquadModal";
+import JoinSquadModal from "../components/JoinSquadModal";
 import CustomChannelPreview from "../components/CustomChannelPreview";
-import UsersList from "../components/UsersList";
 import CustomChannelHeader from "../components/CustomChannelHeader";
 
 const HomePage = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
@@ -60,13 +61,22 @@ const HomePage = () => {
                                 <div className="create-channel-section">
                                     <button onClick={() => setIsCreateModalOpen(true)} className="create-channel-btn">
                                         <PlusIcon className="size-4" />
-                                        <span>Create Channel</span>
+                                        <span>Start a squad</span>
+                                    </button>
+                                    <button onClick={() => setIsJoinModalOpen(true)} className="create-channel-btn mt-2">
+                                        <KeyRoundIcon className="size-4" />
+                                        <span>Join with code</span>
                                     </button>
                                 </div>
 
                                 {/* CHANNEL LIST */}
                                 <ChannelList
-                                    filters={{ members: { $in: [chatClient?.user?.id] } }}
+                                    filters={{
+                                        type: "messaging",
+                                        members: { $in: [chatClient?.user?.id] },
+                                        // only squad channels (created by our backend) are shown
+                                        squadId: { $exists: true },
+                                    }}
                                     options={{ state: true, watch: true }}
                                     Preview={({ channel }) => (
                                         <CustomChannelPreview
@@ -79,24 +89,17 @@ const HomePage = () => {
                                         <div className="channel-sections">
                                             <div className="section-header">
                                                 <div className="section-title">
-                                                    <HashIcon className="size-4" />
-                                                    <span>Channels</span>
+                                                    <UsersIcon className="size-4" />
+                                                    <span>Your squads</span>
                                                 </div>
                                             </div>
 
                                             {/* todos: add better components here instead of just a simple text  */}
-                                            {loading && <div className="loading-message">Loading channels...</div>}
-                                            {error && <div className="error-message">Error loading channels</div>}
+                                            {loading && <div className="loading-message">Loading squads...</div>}
+                                            {error && <div className="error-message">Error loading squads</div>}
 
                                             <div className="channels-list">{children}</div>
 
-                                            <div className="section-header direct-messages">
-                                                <div className="section-title">
-                                                    <UsersIcon className="size-4" />
-                                                    <span>Direct Messages</span>
-                                                </div>
-                                            </div>
-                                            <UsersList activeChannel={activeChannel} />
                                         </div>
                                     )}
                                 />
@@ -106,19 +109,26 @@ const HomePage = () => {
 
                     {/* RIGHT CONTAINER */}
                     <div className="chat-main">
-                        <Channel channel={activeChannel}>
-                            <Window>
-                                <CustomChannelHeader />
-                                <MessageList />
-                                <MessageInput />
-                            </Window>
+                        {activeChannel ? (
+                            <Channel channel={activeChannel}>
+                                <Window>
+                                    <CustomChannelHeader />
+                                    <MessageList />
+                                    <MessageInput />
+                                </Window>
 
-                            <Thread />
-                        </Channel>
+                                <Thread />
+                            </Channel>
+                        ) : (
+                            <div className="h-full flex items-center justify-center text-[#616061] text-center px-6">
+                                Pick a squad on the left, start a new one, or join one with an invite code.
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                {isCreateModalOpen && <CreateChannelModal onClose={() => setIsCreateModalOpen(false)} />}
+                {isCreateModalOpen && <CreateSquadModal onClose={() => setIsCreateModalOpen(false)} />}
+                {isJoinModalOpen && <JoinSquadModal onClose={() => setIsJoinModalOpen(false)} />}
             </Chat>
         </div>
     );
