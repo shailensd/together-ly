@@ -32,7 +32,12 @@ const AccessTokensModal = ({ onClose }) => {
     const [newToken, setNewToken] = useState(null);
     const queryClient = useQueryClient();
 
-    const { data: tokens = [], isLoading } = useQuery({ queryKey: ["access-tokens"], queryFn: getAccessTokens });
+    const { data: tokens = [], isLoading } = useQuery({
+        queryKey: ["access-tokens"],
+        queryFn: getAccessTokens,
+        // AI tools use tokens while this is open, so keep "last used" fresh.
+        refetchInterval: 10_000,
+    });
 
     const create = useMutation({
         mutationFn: createAccessToken,

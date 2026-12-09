@@ -1,7 +1,8 @@
-import { BookMarkedIcon, PinIcon, UsersIcon, VideoIcon } from "lucide-react";
+import { ArrowLeftIcon, BookMarkedIcon, PinIcon, UsersIcon, VideoIcon } from "lucide-react";
 import { useChannelStateContext } from "stream-chat-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router";
 import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
@@ -10,6 +11,7 @@ import { formatCountdown } from "../../lib/time";
 
 const CustomChannelHeader = () => {
     const { channel } = useChannelStateContext();
+    const [, setSearchParams] = useSearchParams();
 
     // Squad channels carry the squad id (set by the backend when it creates them).
     const squadId = channel.data?.squadId;
@@ -42,6 +44,10 @@ const CustomChannelHeader = () => {
     return (
         <div className="chat-header">
             <div className="flex items-baseline gap-4 min-w-0">
+                {/* only visible on small screens, where the squad list is a separate screen */}
+                <button className="icon-btn chat-header__back" onClick={() => setSearchParams({})} aria-label="Back to squads">
+                    <ArrowLeftIcon className="size-4" />
+                </button>
                 <span className="chat-header__path truncate">{channel.data?.name ?? channel.id}</span>
                 {squad && <span className="chat-header__meta">{formatCountdown(squad.deadline)}</span>}
             </div>
