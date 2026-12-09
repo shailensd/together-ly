@@ -22,6 +22,7 @@ import AddToContextModal from "../components/AddToContextModal";
 import AccessTokensModal from "../components/AccessTokensModal";
 import CustomChannelPreview from "../components/CustomChannelPreview";
 import CustomChannelHeader from "../components/CustomChannelHeader";
+import ContextAwareMessage from "../components/ContextAwareMessage";
 
 const HomePage = () => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -52,7 +53,8 @@ const HomePage = () => {
     return (
         <div className="chat-wrapper">
             <Chat client={chatClient} theme="str-chat__theme-dark">
-                <div className="chat-container">
+                {/* "has-channel" lets small screens show either the list or the chat, not both */}
+                <div className={`chat-container ${channelId ? "has-channel" : ""}`}>
                     {/* LEFT SIDEBAR */}
                     <div className="str-chat__channel-list">
                         <div className="team-channel-list">
@@ -127,7 +129,7 @@ const HomePage = () => {
                             <Channel channel={activeChannel}>
                                 <Window>
                                     <CustomChannelHeader />
-                                    <MessageList customMessageActions={customMessageActions} />
+                                    <MessageList Message={ContextAwareMessage} customMessageActions={customMessageActions} />
                                     <MessageInput />
                                 </Window>
 

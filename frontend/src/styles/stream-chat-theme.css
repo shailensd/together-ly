@@ -73,6 +73,7 @@
 .chat-container {
     display: flex;
     height: 100vh;
+    height: 100dvh;
     background: var(--color-bg);
 }
 
@@ -285,6 +286,7 @@
     font-size: 11px;
     color: var(--color-amber);
     letter-spacing: 0.04em;
+    white-space: nowrap;
 }
 .icon-btn {
     display: inline-flex;
@@ -552,4 +554,87 @@
 }
 .link-danger:hover {
     text-decoration: underline;
+}
+
+
+/* ---- In-context marker ----------------------------------------------------- */
+.in-context-badge {
+    display: block;
+    text-align: right;
+    padding: 0 18px 4px;
+    font-size: 11px;
+    color: var(--color-accent);
+    opacity: 0.8;
+}
+
+/* ---- Edit-message box: stream's default is unstyled in our theme ------------- */
+.str-chat__edit-message-form-options {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 10px;
+}
+.str-chat__edit-message-form .str-chat__edit-message-form-options .str-chat__edit-message-cancel,
+.str-chat__edit-message-form .str-chat__edit-message-form-options .str-chat__edit-message-send {
+    font: inherit;
+    font-size: 12px;
+    text-transform: lowercase !important;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    border: 1px solid var(--color-line-strong);
+    background: transparent;
+    color: var(--color-muted);
+}
+.str-chat__edit-message-form .str-chat__edit-message-form-options .str-chat__edit-message-cancel:hover {
+    color: var(--color-fg);
+}
+.str-chat__edit-message-form .str-chat__edit-message-form-options .str-chat__edit-message-send {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 700;
+}
+
+/* ---- The context panel keeps a steady height while entries load --------------------------- */
+.modal--wide .modal__body {
+    min-height: 240px;
+}
+
+/* ---- Small screens: the squad list and the chat are separate screens ----------- */
+.chat-header__back {
+    display: none;
+}
+@media (max-width: 767px) {
+    .chat-container > .str-chat__channel-list {
+        width: 100%;
+        border-right: 0;
+    }
+    /* a squad is open: show only the chat */
+    .chat-container.has-channel > .str-chat__channel-list {
+        display: none;
+    }
+    /* no squad open: show only the list */
+    .chat-container:not(.has-channel) > .chat-main {
+        display: none;
+    }
+    .chat-header__back {
+        display: inline-flex;
+        align-self: center;
+    }
+    /* the "~/squads/" decoration costs too much room on a phone */
+    .chat-header__path::before {
+        display: none;
+    }
+    .chat-header {
+        padding: 0 8px;
+        gap: 4px;
+    }
+    .chat-header .icon-btn {
+        padding-inline: 6px;
+    }
+    /* keep the header usable: icons only */
+    .chat-header .icon-btn span {
+        display: none;
+    }
 }
