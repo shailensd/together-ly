@@ -202,39 +202,34 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
   - **Stays honest as context changes:** a summary line disappears if all its source entries were removed, and the summary is flagged *stale* (also in the MCP markdown) when entries changed after it was made.
   - **Cost and abuse limits:** one generation in flight per squad (enforced by a unique partial index), a per-squad daily cap (`SUMMARY_DAILY_LIMIT`, default 10; failed runs do not count), no model call when the context has not changed since the last summary, and the newest entries win if the prompt budget (`SUMMARY_MAX_INPUT_CHARS`) is exceeded.
   - **Runs inside the request, not as an Inngest job.** A free reasoning model took 14-22 s in testing; the function limit is raised to 60 s in `vercel.json`, each attempt gets 45 s, and only fast failures (429, 5xx, network) are retried once. If generations ever outgrow one request, move the same `generate` logic into an Inngest function and have the UI poll; the stored `generating` status already supports that.
-- **UI (not built yet):** a "summary" panel with a generate button, a third-party-processing notice, review and accept/reject.
+- **UI (built):** a "summary" panel in the squad header with a generate button, a third-party-processing notice, review, accept/reject, an out-of-date badge, and source names on every line.
 
 ### Phase 6: Squad rhythm
-- Task board, daily standup prompts, deadline countdown and reminders, auto-archive, retro, profile of shipped squads.
+- Task board, close at the deadline, one deadline reminder. (Standups, retros and profiles were dropped.)
 
-**Design (proposed, built in four slices, each its own PR):**
+**Design (decided 2026-12-10, built in three slices, each its own PR):**
+
+Cut from the original idea: **retros, the shipped-squads profile and daily standups.** The task board shows who is doing what, which a standup bot would only imitate, and retros only matter after a squad ends, which nothing in the app is about yet.
 
 1. **Task board.**
-   - `Task`: `squadId`, `title` (max 140), `ownerId` (optional, an active member), `status` (todo, doing, done), `createdBy`, `doneAt`.
+   - `Task`: `squadId`, `title` (max 140), `ownerId` (optional, must be an active member), `status` (todo, doing, done), `createdBy`, `doneAt`.
    - Any active member can create a task and move any task between columns (small trusted teams; matches "anyone can accept a summary"). Only the creator or the squad owner can delete.
    - Same rules as context: non-members get 404, a closed squad is read-only, 50 open tasks per squad cap.
-   - Owner and title are validated server-side; the owner must be an active member of that squad.
-   - MCP: a read-only `get_tasks` tool (write tools stay deferred). Tasks are team-authored text, so the markdown carries the same untrusted-data header.
+   - MCP: a read-only `get_tasks` tool (write tools stay deferred). The markdown carries the same untrusted-data header as the context.
    - UI: a "tasks" panel with three columns (stacked on phones), move buttons rather than drag and drop so it works on touch.
-2. **Deadline reminders and auto-close (Inngest).**
-   - A scheduled function runs hourly, posts a system message in the squad chat at 24h and 1h before the deadline, and closes the squad when the deadline passes.
-   - Each reminder is recorded on the squad (`remindersSent`) so a retry or a second run never posts twice.
-   - Closing is the existing read-only state; archive happens later, only if the owner asks (nothing is deleted automatically).
-3. **Standups.**
-   - A daily Inngest job posts a prompt in chat ("yesterday / today / blockers") for squads in `active` status with a deadline more than 6h away. Replies are ordinary chat messages, so they can be added to context like anything else.
-   - No separate standup data model: less to build and nothing new to secure.
-   - Owner can switch standups off per squad.
-4. **Retro and shipped profile.**
-   - When a squad closes, each member may submit one `Retro` (text, wouldTeamAgain); visible only to members of that squad.
-   - A shipped-squads list on a user's profile shows title, goal and date only, never chat, context, tasks or retros.
+2. **Close at the deadline.**
+   - Nothing sets a squad to `closed` today, so the read-only rules for chat, context, summaries and tasks can never trigger. A squad whose deadline has passed now counts as closed, worked out from the deadline when it is read, so there is no scheduled job that can miss a run.
+   - The owner can also close a squad early by hand. Closing is not undone and nothing is deleted.
+3. **Deadline reminder (optional, last).** One chat system message about 24 hours before the deadline, listing how many tasks are still open. This is the only part that needs an Inngest job; recorded on the squad so a retry never posts twice.
 
-**Decisions to confirm:** members (not only the owner) can move tasks; reminders use chat system messages, not email; standups are plain chat prompts with no new data model; retros are visible to the whole squad, not private.
+**Decisions:** members (not only the owner) can move tasks; a closed squad's board is read-only; the reminder, if built, is a chat message, not email.
+
 
 ## 11. MVP scope
 
 **Included:** squads with approval, squad chat and call, Add to context, context panel, markdown export, personal access tokens, read-only MCP server.
 
-**Deferred:** LLM structuring, task board, Discover polish, retros and profiles, write tools in MCP, OAuth, CLI.
+**Deferred:** Discover polish, write tools in MCP, OAuth, CLI.
 
 First vertical slice:
 
