@@ -16,7 +16,12 @@ export const ENV = {
     // the rest of the app works and LLM features report "not configured".
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
     OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free',
-    LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 30000,
+    LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 25000,
+    // Structuring limits: generations per squad per 24h, how much context goes into one prompt,
+    // and the pause before the single retry when the model is busy.
+    SUMMARY_DAILY_LIMIT: Number(process.env.SUMMARY_DAILY_LIMIT) || 10,
+    SUMMARY_MAX_INPUT_CHARS: Number(process.env.SUMMARY_MAX_INPUT_CHARS) || 30000,
+    LLM_RETRY_DELAY_MS: process.env.LLM_RETRY_DELAY_MS === undefined ? 2000 : Number(process.env.LLM_RETRY_DELAY_MS),
     // Requests per minute per IP. Defaults are deliberately modest; tests raise them.
     API_RATE_LIMIT: Number(process.env.API_RATE_LIMIT) || 120,
     MCP_RATE_LIMIT: Number(process.env.MCP_RATE_LIMIT) || 60,

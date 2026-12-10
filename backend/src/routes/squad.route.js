@@ -25,6 +25,8 @@ import {
     restoreContext,
     refreshContext,
 } from '../controllers/context.controller.js';
+import { summaryParams } from '../validators/summary.validator.js';
+import { generateSummary, getSummary, acceptSummary, rejectSummary } from '../controllers/summary.controller.js';
 import {
     createSquad,
     listMySquads,
@@ -83,5 +85,11 @@ router.post(
 router.post('/:id/context/:entryId/restore', validate({ params: contextEntryParams }), requireSquadMember, restoreContext);
 router.post('/:id/context/:entryId/refresh', validate({ params: contextEntryParams }), requireSquadMember, refreshContext);
 router.delete('/:id/context/:entryId', validate({ params: contextEntryParams }), requireSquadMember, removeContext);
+
+// ---- AI summary of the shared context (any active member) ----
+router.get('/:id/summary', validate({ params: squadIdParams }), requireSquadMember, getSummary);
+router.post('/:id/summary/generate', validate({ params: squadIdParams }), requireSquadMember, generateSummary);
+router.post('/:id/summary/:summaryId/accept', validate({ params: summaryParams }), requireSquadMember, acceptSummary);
+router.post('/:id/summary/:summaryId/reject', validate({ params: summaryParams }), requireSquadMember, rejectSummary);
 
 export default router;

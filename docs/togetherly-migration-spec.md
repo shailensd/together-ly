@@ -195,7 +195,14 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 - Not built yet: optional owner approval of entries (off by default). It needs squad settings (a `PATCH /api/squads/:id` endpoint) and a `pending` entry state, so it is a separate piece of work.
 
 ### Phase 5: Structuring
-- Inngest job + LLM API; proposal/diff/accept flow; conflict flags; `get_structured_summary` tool.
+- **Backend (built):** `POST /api/squads/:id/summary/generate`, `GET /api/squads/:id/summary`, `POST .../summary/:summaryId/accept|reject`, and the read-only MCP tool `get_structured_summary` (accepted summary only).
+  - **Sections:** decisions, requirements, API contracts, open questions, conflicts. Every line cites the entries it came from.
+  - **The model is untrusted.** Entries are shown to it as `E1, E2, ...` (not database ids) and labelled as data. Its JSON reply is parsed defensively: a line is stored only if it cites at least one ref that was really shown to it (a conflict needs two); internal refs written inside a line are replaced with the teammate's name; control characters are stripped; length is capped. If nothing survives, the generation fails and nothing is stored.
+  - **Human in the loop:** a generation is only a *proposal*. Any active member accepts or rejects it (decision and decider recorded); the newest accepted summary is the one AI tools read. Raw entries are never altered by structuring.
+  - **Stays honest as context changes:** a summary line disappears if all its source entries were removed, and the summary is flagged *stale* (also in the MCP markdown) when entries changed after it was made.
+  - **Cost and abuse limits:** one generation in flight per squad (enforced by a unique partial index), a per-squad daily cap (`SUMMARY_DAILY_LIMIT`, default 10; failed runs do not count), no model call when the context has not changed since the last summary, and the newest entries win if the prompt budget (`SUMMARY_MAX_INPUT_CHARS`) is exceeded.
+  - **Runs inside the request, not as an Inngest job.** A free reasoning model took 14-22 s in testing; the function limit is raised to 60 s in `vercel.json`, each attempt gets 45 s, and only fast failures (429, 5xx, network) are retried once. If generations ever outgrow one request, move the same `generate` logic into an Inngest function and have the UI poll; the stored `generating` status already supports that.
+- **UI (not built yet):** a "summary" panel with a generate button, a third-party-processing notice, review and accept/reject.
 
 ### Phase 6: Squad rhythm
 - Task board, daily standup prompts, deadline countdown and reminders, auto-archive, retro, profile of shipped squads.
