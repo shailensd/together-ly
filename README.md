@@ -76,7 +76,9 @@ CLIENT_URL=http://localhost:5173
 # Get a key at https://openrouter.ai/keys. Check it with: npm run llm:check
 # OPENROUTER_API_KEY=sk-or-...
 # OPENROUTER_MODEL=google/gemma-4-31b-it:free   (free model; see its data policy on openrouter.ai)
-# LLM_TIMEOUT_MS=30000
+# LLM_TIMEOUT_MS=25000
+# SUMMARY_DAILY_LIMIT=10          # AI summaries per squad per 24h
+# SUMMARY_MAX_INPUT_CHARS=30000  # context sent to the model per summary
 
 # Optional: requests per minute per IP (defaults shown)
 # API_RATE_LIMIT=120

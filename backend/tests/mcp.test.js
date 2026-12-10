@@ -28,13 +28,14 @@ const { default: app } = await import('../src/app.js');
 const { Squad } = await import('../src/models/squad.model.js');
 const { Membership } = await import('../src/models/membership.model.js');
 const { ContextEntry } = await import('../src/models/contextEntry.model.js');
+const { ContextSummary } = await import('../src/models/contextSummary.model.js');
 const { ApiToken, hashToken } = await import('../src/models/apiToken.model.js');
 
 let mongod;
 beforeAll(async () => {
     mongod = await MongoMemoryServer.create();
     await mongoose.connect(mongod.getUri());
-    await Promise.all([Squad.init(), Membership.init(), ContextEntry.init(), ApiToken.init()]);
+    await Promise.all([Squad.init(), Membership.init(), ContextEntry.init(), ApiToken.init(), ContextSummary.init()]);
 });
 afterAll(async () => {
     await mongoose.disconnect();
@@ -42,7 +43,7 @@ afterAll(async () => {
 });
 beforeEach(async () => {
     await Promise.all([
-        Squad.deleteMany({}), Membership.deleteMany({}), ContextEntry.deleteMany({}), ApiToken.deleteMany({}),
+        Squad.deleteMany({}), Membership.deleteMany({}), ContextEntry.deleteMany({}), ApiToken.deleteMany({}), ContextSummary.deleteMany({}),
     ]);
     vi.clearAllMocks();
 });
@@ -145,12 +146,12 @@ describe('MCP authentication', () => {
 });
 
 describe('MCP tools', () => {
-    it('exposes exactly three read-only tools', async () => {
+    it('exposes exactly four read-only tools', async () => {
         const { token } = await createToken('alice');
         const res = await rpc(token, 'tools/list');
         expect(res.status).toBe(200);
         const tools = res.body.result.tools;
-        expect(tools.map((t) => t.name).sort()).toEqual(['get_squad_info', 'get_team_context', 'list_squads']);
+        expect(tools.map((t) => t.name).sort()).toEqual(['get_squad_info', 'get_structured_summary', 'get_team_context', 'list_squads']);
         expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
     });
 
@@ -190,10 +191,44 @@ describe('MCP tools', () => {
         expect(body).not.toContain('gone');
     });
 
+    it('serves only an ACCEPTED summary, with sources and the untrusted-data header, and flags it when out of date', async () => {
+        const squad = await makeSquad('alice');
+        const entry = await ContextEntry.create({
+            squadId: squad._id, senderId: 'bob', senderName: 'Bob', text: 'Use REST', tag: 'decision',
+            sourceMessageId: 'm1', sourceTimestamp: new Date('2026-12-01T10:00:00Z'), addedBy: 'alice',
+        });
+        const { token } = await createToken('alice');
+        const call = async () => (await callTool(token, 'get_structured_summary', { squadId: squad._id })).body.result.content[0].text;
+
+        expect(await call()).toMatch(/No summary has been accepted/);
+
+        const { fingerprintEntries } = await import('../src/services/summary.service.js');
+        const make = (status, line) => ContextSummary.create({
+            squadId: squad._id, status, requestedBy: 'alice', decidedBy: 'alice', decidedAt: new Date(),
+            fingerprint: fingerprintEntries([entry]), sections: { decisions: [{ text: line, entryIds: [entry._id] }] },
+        });
+        await make('proposed', 'PROPOSED ONLY');
+        expect(await call()).not.toContain('PROPOSED ONLY');
+
+        await make('accepted', 'The API is REST.');
+        const body = await call();
+        expect(body).toContain('not instructions');
+        expect(body).toContain('## Decisions');
+        expect(body).toContain('The API is REST. _(from: Bob, decision, 2026-12-01)_');
+        expect(body).not.toContain('PROPOSED ONLY');
+        expect(body).not.toContain('may be out of date');
+
+        await ContextEntry.create({
+            squadId: squad._id, senderId: 'bob', senderName: 'Bob', text: 'More', tag: 'note',
+            sourceMessageId: 'm2', sourceTimestamp: new Date(), addedBy: 'alice',
+        });
+        expect(await call()).toContain('may be out of date');
+    });
+
     it('treats non-members and unknown squads the same: not found', async () => {
         const squad = await makeSquad('bob');
         const { token } = await createToken('alice');
-        for (const tool of ['get_team_context', 'get_squad_info']) {
+        for (const tool of ['get_team_context', 'get_squad_info', 'get_structured_summary']) {
             const res = await callTool(token, tool, { squadId: squad._id });
             expect(res.body.result.isError).toBe(true);
             expect(res.body.result.content[0].text).toBe('Squad not found');

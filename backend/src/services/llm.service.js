@@ -23,13 +23,13 @@ export const isLlmConfigured = () => Boolean(ENV.OPENROUTER_API_KEY);
  * Privacy: the prompt is a squad's shared context. It is sent to OpenRouter and the model
  * provider, and it is never logged here.
  */
-export const generateText = async ({ system, user, maxTokens = 1500, temperature = 0.2, model } = {}) => {
+export const generateText = async ({ system, user, maxTokens = 1500, temperature = 0.2, model, timeoutMs } = {}) => {
     if (!isLlmConfigured()) {
         throw new LlmError('not_configured', 'The LLM is not configured on this server');
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ENV.LLM_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeoutMs ?? ENV.LLM_TIMEOUT_MS);
 
     let response;
     try {
