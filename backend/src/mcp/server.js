@@ -7,6 +7,7 @@ import { CONTEXT_TAGS } from '../models/contextEntry.model.js';
 import { findContextEntries } from '../services/context.service.js';
 import { buildContextMarkdown } from '../utils/contextMarkdown.js';
 import { ContextSummary } from '../models/contextSummary.model.js';
+import { closeIfExpired } from '../services/squadLifecycle.service.js';
 import { loadTasks } from '../services/task.service.js';
 import { buildTaskMarkdown } from '../utils/taskMarkdown.js';
 import { buildSummaryMarkdown, loadSummaryView } from '../services/summary.service.js';
@@ -21,7 +22,7 @@ const getMemberSquad = async (userId, squadId) => {
     const squad = await Squad.findById(squadId);
     if (!squad) return null;
     const membership = await Membership.findOne({ squadId: squad._id, userId, status: 'active' });
-    return membership ? squad : null;
+    return membership ? closeIfExpired(squad) : null;
 };
 
 const squadIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid squad id');
@@ -41,7 +42,8 @@ export const createMcpServer = (userId) => {
         },
         async () => {
             const memberships = await Membership.find({ userId, status: 'active' });
-            const squads = await Squad.find({ _id: { $in: memberships.map((m) => m.squadId) } }).sort({ deadline: 1 });
+            const found = await Squad.find({ _id: { $in: memberships.map((m) => m.squadId) } }).sort({ deadline: 1 });
+            const squads = await Promise.all(found.map((s) => closeIfExpired(s)));
             return text(
                 JSON.stringify(
                     squads.map((s) => ({ id: s._id, title: s.title, goal: s.goal, deadline: s.deadline, status: s.status })),

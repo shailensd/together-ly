@@ -22,6 +22,8 @@ const squadSchema = new mongoose.Schema(
             default: () => crypto.randomBytes(16).toString('hex'),
         },
         streamChannelId: { type: String },
+        // When it was closed, by the owner or because the deadline passed.
+        closedAt: { type: Date },
     },
     { timestamps: true }
 );

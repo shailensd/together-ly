@@ -9,7 +9,7 @@ import ContextPanel from "./ContextPanel";
 import SummaryPanel from "./SummaryPanel";
 import TaskPanel from "./TaskPanel";
 import { getSquad } from "../../lib/api";
-import { formatCountdown } from "../../lib/time";
+import { squadClock } from "../../lib/time";
 
 const CustomChannelHeader = () => {
     const { channel } = useChannelStateContext();
@@ -55,7 +55,7 @@ const CustomChannelHeader = () => {
                 {/* title and countdown sit side by side on desktop and stacked on a phone */}
                 <div className="chat-header__text">
                     <span className="chat-header__path truncate">{channel.data?.name ?? channel.id}</span>
-                    {squad && <span className="chat-header__meta">{formatCountdown(squad.deadline)}</span>}
+                    {squad && <span className="chat-header__meta">{squadClock(squad)}</span>}
                 </div>
             </div>
 

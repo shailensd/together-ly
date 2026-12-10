@@ -59,6 +59,12 @@ export const removeSquadChannelMember = async (squadId, userId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).removeMembers([userId]);
 };
 
+// A frozen channel accepts no new messages or reactions; history stays readable.
+// Used when a squad closes, so the chat is read-only like the rest of the squad.
+export const freezeSquadChannel = async (squadId) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { frozen: true } });
+};
+
 export const deleteSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).delete();
 };

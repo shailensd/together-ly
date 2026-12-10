@@ -174,6 +174,15 @@ describe('MCP tools', () => {
         expect(denied.body.result.content[0].text).toBe('Squad not found');
     });
 
+    it('closes a squad whose deadline has passed, the same as the web app does', async () => {
+        const squad = await makeSquad('alice');
+        await Squad.updateOne({ _id: squad._id }, { deadline: new Date(Date.now() - 1000) });
+        const { token } = await createToken('alice');
+        const info = JSON.parse((await callTool(token, 'get_squad_info', { squadId: squad._id })).body.result.content[0].text);
+        expect(info.status).toBe('closed');
+        expect((await Squad.findById(squad._id)).status).toBe('closed');
+    });
+
     it('lists only the squads the token owner belongs to', async () => {
         const mine = await makeSquad('alice');
         await makeSquad('bob');
