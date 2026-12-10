@@ -10,3 +10,10 @@ export function formatCountdown(deadline, now = Date.now()) {
     if (hours > 0) return `T-${hours}h ${pad(minutes % 60)}m`;
     return `T-${minutes}m`;
 }
+
+// What to show next to a squad: "closed" once it has been closed (by the owner or by
+// its deadline), otherwise the countdown. A squad closed early has time left on the
+// clock, so the countdown alone would be misleading.
+export function squadClock(squad, now = Date.now()) {
+    return squad.status === "closed" || squad.status === "archived" ? "closed" : formatCountdown(squad.deadline, now);
+}

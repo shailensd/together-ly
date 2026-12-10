@@ -37,6 +37,7 @@ import {
     listMembers,
     approveMember,
     removeMember,
+    closeSquad,
 } from '../controllers/squad.controller.js';
 
 const router = express.Router();
@@ -50,6 +51,7 @@ router.post('/join', validate({ body: joinSquadBody }), joinSquad);
 
 router.get('/:id', validate({ params: squadIdParams }), requireSquadMember, getSquad);
 router.get('/:id/members', validate({ params: squadIdParams }), requireSquadMember, listMembers);
+router.post('/:id/close', validate({ params: squadIdParams }), requireSquadOwner, closeSquad);
 router.post(
     '/:id/members/:userId/approve',
     validate({ params: squadMemberParams }),

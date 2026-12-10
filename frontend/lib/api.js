@@ -32,6 +32,12 @@ export async function approveSquadMember(squadId, userId) {
     return response.data;
 }
 
+// Owner only, and final: the squad becomes read-only (chat, context, summaries, tasks).
+export async function closeSquad(squadId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/close`);
+    return response.data.squad;
+}
+
 // Used both for "owner removes / rejects" and for "member leaves" (userId = me).
 export async function removeSquadMember(squadId, userId) {
     const response = await axiosInstance.delete(`/squads/${squadId}/members/${userId}`);

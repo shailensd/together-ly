@@ -217,9 +217,11 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
    - Same rules as context: non-members get 404, a closed squad is read-only, 50 open tasks per squad cap.
    - MCP: a read-only `get_tasks` tool (write tools stay deferred). The markdown carries the same untrusted-data header as the context.
    - UI: a "tasks" panel with three columns (stacked on phones), move buttons rather than drag and drop so it works on touch.
-2. **Close at the deadline.**
-   - Nothing sets a squad to `closed` today, so the read-only rules for chat, context, summaries and tasks can never trigger. A squad whose deadline has passed now counts as closed, worked out from the deadline when it is read, so there is no scheduled job that can miss a run.
-   - The owner can also close a squad early by hand. Closing is not undone and nothing is deleted.
+2. **Close at the deadline** (built).
+   - A squad is closed the first time anyone touches it after the deadline (a member opening it or listing squads, someone using its invite code, or an AI tool reading it). There is no scheduled job to miss a run. The check and the status change are one atomic database update, so two simultaneous requests close it once.
+   - Closing sets `status: 'closed'` and `closedAt`, so every existing "is the squad open?" check (context, summaries, tasks, joining) works unchanged, and **freezes the Stream channel** so the chat is read-only too. If Stream is down the squad still closes (the chat just stays writable) and the error goes to Sentry.
+   - The owner can also close early with `POST /api/squads/:id/close`, after a confirmation in the UI. It is final: nothing reopens a squad and nothing is deleted. Members can still read everything and can still leave.
+   - Strangers never trigger a close: it happens only after the membership check.
 3. **Deadline reminder (optional, last).** One chat system message about 24 hours before the deadline, listing how many tasks are still open. This is the only part that needs an Inngest job; recorded on the squad so a retry never posts twice.
 
 **Decisions:** members (not only the owner) can move tasks; a closed squad's board is read-only; the reminder, if built, is a chat message, not email.

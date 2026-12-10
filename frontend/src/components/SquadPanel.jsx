@@ -1,16 +1,18 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useUser } from "@clerk/clerk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { CopyIcon, XIcon } from "lucide-react";
 import {
+    closeSquad,
     approveSquadMember,
     getApiErrorMessage,
     getSquad,
     getSquadMembers,
     removeSquadMember,
 } from "../../lib/api";
-import { formatCountdown } from "../../lib/time";
+import { squadClock } from "../../lib/time";
 
 // Shows the squad's goal, deadline and members. Owners also see the invite code
 // and pending join requests. NOTE: hiding buttons here is only convenience;
@@ -29,6 +31,22 @@ const SquadPanel = ({ squadId, onClose }) => {
     const isOwner = squad?.ownerId === user?.id;
     const active = members.filter((m) => m.status === "active");
     const pending = members.filter((m) => m.status === "requested");
+
+    const [confirmingClose, setConfirmingClose] = useState(false);
+    const close = useMutation({
+        mutationFn: () => closeSquad(squadId),
+        onSuccess: () => {
+            toast.success("Squad closed");
+            setConfirmingClose(false);
+            queryClient.invalidateQueries({ queryKey: ["squad", squadId] });
+            queryClient.invalidateQueries({ queryKey: ["squad-tasks", squadId] });
+        },
+        onError: (err) => {
+            toast.error(getApiErrorMessage(err));
+            setConfirmingClose(false);
+        },
+    });
+    const isClosed = squad && !["open", "active"].includes(squad.status);
 
     const refresh = () => queryClient.invalidateQueries({ queryKey: ["squad-members", squadId] });
 
@@ -83,7 +101,7 @@ const SquadPanel = ({ squadId, onClose }) => {
                         <div className="mb-4">
                             <p className="text-fg">{squad.goal}</p>
                             <p className="text-xs text-amber mt-2">
-                                {formatCountdown(squad.deadline)} <span className="text-muted">·</span>{" "}
+                                {squadClock(squad)} <span className="text-muted">·</span>{" "}
                                 <span className="text-muted">
                                     {active.length}/{squad.maxMembers} members
                                 </span>
@@ -102,6 +120,45 @@ const SquadPanel = ({ squadId, onClose }) => {
                                     <CopyIcon className="size-4" />
                                 </button>
                             </div>
+                        </div>
+                    )}
+
+                    {isClosed && (
+                        <p className="mb-4 text-amber text-xs">
+                            this squad is closed: the chat, context, summaries and tasks are read-only.
+                        </p>
+                    )}
+
+                    {isOwner && squad && !isClosed && (
+                        <div className="mb-4">
+                            {!confirmingClose ? (
+                                <button className="link-danger" onClick={() => setConfirmingClose(true)}>
+                                    close squad
+                                </button>
+                            ) : (
+                                <div className="border border-danger/50 p-3 flex flex-col gap-2">
+                                    <p className="text-xs text-fg">
+                                        close this squad now? this cannot be undone. the chat, context, summaries and tasks
+                                        become read-only for everyone. nothing is deleted.
+                                    </p>
+                                    <div className="flex gap-3">
+                                        <button
+                                            className="btn btn-primary btn-small"
+                                            disabled={close.isPending}
+                                            onClick={() => close.mutate()}
+                                        >
+                                            {close.isPending ? "closing..." : "yes, close it"}
+                                        </button>
+                                        <button
+                                            className="btn btn-secondary btn-small"
+                                            disabled={close.isPending}
+                                            onClick={() => setConfirmingClose(false)}
+                                        >
+                                            cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
 

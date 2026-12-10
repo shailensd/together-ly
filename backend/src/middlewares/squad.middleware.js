@@ -1,5 +1,6 @@
 import { Squad } from '../models/squad.model.js';
 import { Membership } from '../models/membership.model.js';
+import { closeIfExpired } from '../services/squadLifecycle.service.js';
 
 // Loads the squad from :id and checks the caller is an ACTIVE member.
 // Sets req.squad and req.membership for the handler.
@@ -17,7 +18,8 @@ export const requireSquadMember = async (req, res, next) => {
         if (!squad || !membership) {
             return res.status(404).json({ error: 'Squad not found' });
         }
-        req.squad = squad;
+        // Only members can trigger this: a stranger's request never gets this far.
+        req.squad = await closeIfExpired(squad);
         req.membership = membership;
         next();
     } catch (error) {

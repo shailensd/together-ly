@@ -7,6 +7,7 @@ import {
     addSquadChannelMember,
     removeSquadChannelMember,
 } from '../config/stream.js';
+import { closeSquad as closeSquadNow, closeIfExpired } from '../services/squadLifecycle.service.js';
 
 // The invite code is a secret: only the owner may see it.
 const toSquadJson = (squad, { isOwner = false } = {}) => {
@@ -52,7 +53,8 @@ export const createSquad = async (req, res) => {
 export const listMySquads = async (req, res) => {
     const userId = req.auth().userId;
     const memberships = await Membership.find({ userId, status: 'active' });
-    const squads = await Squad.find({ _id: { $in: memberships.map((m) => m.squadId) } }).sort({ deadline: 1 });
+    const found = await Squad.find({ _id: { $in: memberships.map((m) => m.squadId) } }).sort({ deadline: 1 });
+    const squads = await Promise.all(found.map((s) => closeIfExpired(s)));
     const ownerOf = new Set(memberships.filter((m) => m.role === 'owner').map((m) => m.squadId.toString()));
 
     res.json({
@@ -66,7 +68,7 @@ export const getSquad = (req, res) => {
 
 export const joinSquad = async (req, res) => {
     const userId = req.auth().userId;
-    const squad = await Squad.findOne({ inviteCode: req.body.inviteCode });
+    const squad = await closeIfExpired(await Squad.findOne({ inviteCode: req.body.inviteCode }));
     if (!squad) return res.status(404).json({ error: 'Invalid invite code' });
 
     if (!['open', 'active'].includes(squad.status)) {
@@ -184,4 +186,13 @@ export const removeMember = async (req, res) => {
     membership.status = 'removed';
     await membership.save();
     res.json({ userId, status: 'removed' });
+};
+
+// Owner only. Final: a closed squad is never reopened, and nothing is deleted.
+export const closeSquad = async (req, res) => {
+    if (!['open', 'active'].includes(req.squad.status)) {
+        return res.status(409).json({ error: 'This squad is already closed' });
+    }
+    const squad = await closeSquadNow(req.squad);
+    res.json({ squad: toSquadJson(squad, { isOwner: true }) });
 };
