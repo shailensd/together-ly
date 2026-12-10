@@ -225,8 +225,9 @@ All `/api` routes require sign-in and are rate limited. A squad you are not an a
 | Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `DELETE /api/squads/:id/members/:userId` |
 | Context | `POST` and `GET /api/squads/:id/context`, export as Markdown, `PATCH` an entry's tag, supersede, restore, refresh from source, `DELETE` |
 | AI summary | `GET /api/squads/:id/summary`, `POST /api/squads/:id/summary/generate`, `POST .../summary/:summaryId/accept` and `/reject` |
+| Tasks | `GET` and `POST /api/squads/:id/tasks`, `PATCH` and `DELETE /api/squads/:id/tasks/:taskId` |
 | Access tokens | `POST`, `GET /api/tokens`, `DELETE /api/tokens/:id` |
-| MCP | `POST /mcp` with `Authorization: Bearer tgl_...`. Tools: `list_squads`, `get_squad_info`, `get_team_context`, `get_structured_summary` (all read-only) |
+| MCP | `POST /mcp` with `Authorization: Bearer tgl_...`. Tools: `list_squads`, `get_squad_info`, `get_team_context`, `get_structured_summary`, `get_tasks` (all read-only) |
 
 Routes are defined in `backend/src/routes/`.
 

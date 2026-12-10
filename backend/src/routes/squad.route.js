@@ -27,6 +27,8 @@ import {
 } from '../controllers/context.controller.js';
 import { summaryParams } from '../validators/summary.validator.js';
 import { generateSummary, getSummary, acceptSummary, rejectSummary } from '../controllers/summary.controller.js';
+import { taskParams, createTaskBody, updateTaskBody } from '../validators/task.validator.js';
+import { listTasks, createTask, updateTask, deleteTask } from '../controllers/task.controller.js';
 import {
     createSquad,
     listMySquads,
@@ -91,5 +93,11 @@ router.get('/:id/summary', validate({ params: squadIdParams }), requireSquadMemb
 router.post('/:id/summary/generate', validate({ params: squadIdParams }), requireSquadMember, generateSummary);
 router.post('/:id/summary/:summaryId/accept', validate({ params: summaryParams }), requireSquadMember, acceptSummary);
 router.post('/:id/summary/:summaryId/reject', validate({ params: summaryParams }), requireSquadMember, rejectSummary);
+
+// ---- Task board (any active member) ----
+router.get('/:id/tasks', validate({ params: squadIdParams }), requireSquadMember, listTasks);
+router.post('/:id/tasks', validate({ params: squadIdParams, body: createTaskBody }), requireSquadMember, createTask);
+router.patch('/:id/tasks/:taskId', validate({ params: taskParams, body: updateTaskBody }), requireSquadMember, updateTask);
+router.delete('/:id/tasks/:taskId', validate({ params: taskParams }), requireSquadMember, deleteTask);
 
 export default router;
