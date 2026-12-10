@@ -12,7 +12,8 @@ if (!isLlmConfigured()) {
 try {
     const { text, model, usage } = await generateText({
         user: 'Reply with the single word: ok',
-        maxTokens: 10,
+        // Generous on purpose: reasoning models spend part of this on thinking before they answer.
+        maxTokens: 300,
     });
     console.log(`OK  model=${model}  reply=${JSON.stringify(text.trim())}  usage=${JSON.stringify(usage)}`);
 } catch (error) {
