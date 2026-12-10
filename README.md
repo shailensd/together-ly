@@ -48,7 +48,7 @@ Togetherly Squads makes the team's memory an explicit, curated, shared object:
 | Area | What it does |
 | --- | --- |
 | **Squads** | 2 to 6 people, a goal, a deadline with a live countdown, a secret invite code and owner approval for every join. Non-members cannot tell a squad exists (404, never 403). |
-| **Chat and calls** | Stream Chat for messaging, Stream Video for audio and video calls. Calls are member-only. Only the backend creates squad channels and call rooms. |
+| **Chat and calls** | Stream Chat for messaging, Stream Video for audio and video calls that ring the other members. Calls are member-only. Only the backend creates squad channels and call rooms. |
 | **Add to context** | Turn a chat message into an entry: tag it (decision, spec, blocker, note), and see which messages are already in context. |
 | **Context panel** | Filter, re-tag, supersede, restore, refresh an entry from its source message, and export everything as Markdown. |
 | **AI summary** | A model proposes a structured summary; a member accepts or rejects it. Every line cites its source entries and the people behind them. |
@@ -171,7 +171,10 @@ flowchart LR
 
 ### 5. Calls
 
-Call rooms use their own Stream call type, **`squad`**, whose permissions let only call *members* join. `POST /api/squads/:id/call` checks squad membership, creates the room and registers the caller as a call member (role `call_member`). Removing someone from the squad removes them from the room. Audio calls are the same room joined with the camera off.
+- **Ringing, like a phone call.** Pressing the audio or video button starts a new call: the server creates a fresh call room and Stream rings the other active squad members. Anyone with the app open sees an accept / decline card; accepting opens the call over the chat, declining tells the caller. Ringing only reaches people who currently have the app open (there are no push notifications yet). A link is also posted in the chat as a fallback for anyone who is offline.
+- **Why a new room per call:** Stream only rings when a room is *created* with ringing on, so every call gets its own room id (`squad-<squad id>-<random>`).
+- **Member-only.** Call rooms use their own Stream call type, **`squad`**, whose permissions let only call *members* join. `POST /api/squads/:id/call` checks squad membership, takes the list of people to ring from the database (never from the request), and registers them with the role `call_member`. A room id must belong to the squad it is requested under. Removing someone from the squad removes them from every one of its rooms.
+- Audio calls are the same kind of room joined with the camera off.
 
 ### 6. Deadlines and the squad lifecycle
 
@@ -438,7 +441,7 @@ All `/api` routes require sign-in and are rate limited. A squad you are not an a
 | Chat | `GET /api/chat/token` |
 | Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `DELETE /api/squads/:id/members/:userId` (owner, or yourself to leave) |
 | Lifecycle | `POST /api/squads/:id/extend` (owner), `POST /api/squads/:id/close` (owner, final), `POST /api/squads/:id/archive` and `/unarchive` (owner, closed squads), `DELETE /api/squads/:id` (owner, closed or archived, permanent) |
-| Calls | `POST /api/squads/:id/call` (members, running squads) |
+| Calls | `POST /api/squads/:id/call` (members, running squads): `{ ring, audioOnly }` starts a call and rings the squad, `{ callId }` joins one |
 | Context | `POST` and `GET /api/squads/:id/context`, `GET .../context/export.md` (Markdown), `PATCH .../context/:entryId` (tag), `POST .../supersede`, `.../restore`, `.../refresh`, `DELETE .../context/:entryId` |
 | AI summary | `GET /api/squads/:id/summary`, `POST .../summary/generate`, `POST .../summary/:summaryId/accept` and `/reject` |
 | Tasks | `GET` and `POST /api/squads/:id/tasks`, `PATCH` and `DELETE /api/squads/:id/tasks/:taskId` |

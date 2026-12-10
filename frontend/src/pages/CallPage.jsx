@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@clerk/clerk-react";
@@ -6,18 +6,8 @@ import toast from "react-hot-toast";
 
 import { getApiErrorMessage, getStreamToken, joinSquadCall } from "../../lib/api";
 
-import {
-    StreamVideo,
-    StreamVideoClient,
-    StreamCall,
-    CallControls,
-    SpeakerLayout,
-    StreamTheme,
-    CallingState,
-    useCallStateHooks,
-} from "@stream-io/video-react-sdk";
-
-import "@stream-io/video-react-sdk/dist/css/styles.css";
+import { StreamVideo, StreamVideoClient, StreamCall } from "@stream-io/video-react-sdk";
+import CallRoom from "../components/CallRoom";
 
 const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
 
@@ -56,8 +46,8 @@ const CallPage = () => {
 
                 // The call id is the squad's chat channel id ("squad-<squad id>"). The server checks that
                 // we are a member and makes us a member of the call room, which only members may join.
-                const squadId = callId.replace(/^squad-/, "");
-                const room = await joinSquadCall(squadId);
+                const squadId = callId.match(/^squad-([a-f0-9]{24})/)?.[1];
+                const room = await joinSquadCall(squadId, { callId });
                 const callInstance = videoClient.call(room.callType, room.callId);
                 if (audioOnly) await callInstance.camera.disable();
                 await callInstance.join();
@@ -99,19 +89,9 @@ const CallPage = () => {
 };
 
 const CallContent = () => {
-    const { useCallCallingState } = useCallStateHooks();
-
-    const callingState = useCallCallingState();
     const navigate = useNavigate();
-
-    if (callingState === CallingState.LEFT) return navigate("/");
-
-    return (
-        <StreamTheme>
-            <SpeakerLayout />
-            <CallControls />
-        </StreamTheme>
-    );
+    const leave = useCallback(() => navigate("/"), [navigate]);
+    return <CallRoom onLeft={leave} />;
 };
 
 export default CallPage;

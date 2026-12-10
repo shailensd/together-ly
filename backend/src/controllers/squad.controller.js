@@ -7,7 +7,7 @@ import {
     addSquadChannelMember,
     removeSquadChannelMember,
 } from '../config/stream.js';
-import { ensureSquadCall, removeCallMember } from '../config/streamVideo.js';
+import { ensureSquadCall, ringSquadCall, isSquadCallId, removeCallMember } from '../config/streamVideo.js';
 import { closeSquad as closeSquadNow, closeIfExpired, extendDeadline, archiveSquad, deleteSquad } from '../services/squadLifecycle.service.js';
 
 // The invite code is a secret: only the owner may see it.
@@ -232,14 +232,28 @@ export const deleteSquadNow = async (req, res) => {
     res.status(204).end();
 };
 
-// Members only, while the squad is running. Creates the squad's call room if needed and makes
-// the caller a call member, so only people who passed the squad-membership check can join it.
+// Members only, while the squad is running. Two uses:
+//  - { ring: true, audioOnly? } starts a NEW call and rings the other active members.
+//  - { callId? } joins an existing call (or the squad's older permanent room when callId is omitted).
+// Either way the caller becomes a call member only after the squad-membership check, so only
+// people who passed it can join the room.
 export const joinSquadCall = async (req, res) => {
     if (!['open', 'active'].includes(req.squad.status)) {
         return res.status(409).json({ error: 'This squad is closed, so calls are no longer available' });
     }
+    const { ring, audioOnly, callId } = req.body;
+    const userId = req.auth().userId;
+    // A room id must belong to THIS squad, so a member of one squad cannot touch another squad's rooms.
+    if (callId && !isSquadCallId(req.squad._id, callId)) {
+        return res.status(422).json({ error: 'That call does not belong to this squad' });
+    }
     try {
-        res.json(await ensureSquadCall(req.squad._id, req.auth().userId));
+        if (ring) {
+            // Who gets rung comes from our database, never from the request.
+            const members = await Membership.find({ squadId: req.squad._id, status: 'active' });
+            return res.json(await ringSquadCall(req.squad._id, userId, members.map((m) => m.userId), { audioOnly: !!audioOnly }));
+        }
+        res.json(await ensureSquadCall(req.squad._id, userId, callId));
     } catch (error) {
         Sentry.captureException(error, { tags: { component: 'squad-call' } });
         res.status(502).json({ error: 'Could not start the call. Please try again.' });

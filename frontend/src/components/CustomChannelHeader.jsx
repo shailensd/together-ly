@@ -7,10 +7,11 @@ import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
 import SummaryPanel from "./SummaryPanel";
 import TaskPanel from "./TaskPanel";
-import { getSquad } from "../../lib/api";
+import toast from "react-hot-toast";
+import { getApiErrorMessage, getSquad, joinSquadCall } from "../../lib/api";
 import { squadClock } from "../../lib/time";
 
-const CustomChannelHeader = () => {
+const CustomChannelHeader = ({ onCall }) => {
     const { channel } = useChannelStateContext();
     const [, setSearchParams] = useSearchParams();
 
@@ -26,14 +27,21 @@ const CustomChannelHeader = () => {
     const [showContext, setShowContext] = useState(false);
     const [showSummary, setShowSummary] = useState(false);
     const [showTasks, setShowTasks] = useState(false);
-    // Both buttons post a link to the same call room. The audio link has ?audio=1, which makes
-    // the call page join with the camera off (anyone can still switch it on inside the call).
+    // Starts a call: the server creates a new call room and rings the other members, the call opens
+    // over the chat for us, and a link goes into the chat as a fallback for anyone who is not online
+    // (the audio link has ?audio=1, which joins with the camera off).
     const startCall = async (audioOnly) => {
-        if (!channel) return;
-        const callUrl = `${window.location.origin}/call/${channel.id}${audioOnly ? "?audio=1" : ""}`;
-        await channel.sendMessage({
-            text: `I've started ${audioOnly ? "an audio" : "a video"} call. Join me here: ${callUrl}`,
-        });
+        if (!channel || !squadId) return;
+        try {
+            const room = await joinSquadCall(squadId, { ring: true, audioOnly });
+            onCall({ squadId, callType: room.callType, callId: room.callId, audioOnly, outgoing: true });
+            const callUrl = `${window.location.origin}/call/${room.callId}${audioOnly ? "?audio=1" : ""}`;
+            await channel.sendMessage({
+                text: `I've started ${audioOnly ? "an audio" : "a video"} call. Join me here: ${callUrl}`,
+            });
+        } catch (error) {
+            toast.error(getApiErrorMessage(error, "Could not start the call"));
+        }
     };
 
     return (

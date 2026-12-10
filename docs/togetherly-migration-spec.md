@@ -235,6 +235,8 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
 
 2d. **Member-only calls** (built). Call rooms use their own Stream call type, `squad`, whose permissions let only call *members* join. `POST /api/squads/:id/call` checks squad membership (404 for strangers, pending and removed people; 409 once the squad is closed), creates the room and registers the caller as a call member. Removing someone from the squad also removes them from the room. Run `npm run calls:setup` once per Stream app (before deploying) to create the call type.
 
+2e. **Ringing calls** (built). `POST /api/squads/:id/call` with `{ ring: true, audioOnly }` creates a NEW call room (`squad-<id>-<random>`) and Stream rings the squad's active members, taken from the database. Verified against real Stream: a room created with ring on rings its members, while ringing an existing room does nothing, hence one room per call. The app keeps the user connected to Stream Video while open; an incoming call shows an accept/decline card and the call opens over the chat. No push notifications: only people with the app open are rung. A chat link remains as the fallback.
+
 3. **Deadline reminder** (built).
    - One system message in the squad chat, from an Inngest job that runs every 15 minutes (short squads need that granularity).
    - **When:** 24 hours before the deadline, or **half the squad's whole lifetime before it if that is shorter**. A 2-day squad is reminded a day before the end, a 10-hour squad at the halfway point (5 hours before), a 2-hour squad 1 hour before. A squad shorter than 2 hours gets none: its countdown is always on screen. The rule is `reminderLeadMs` in `reminder.service.js`, the only place it is defined.
