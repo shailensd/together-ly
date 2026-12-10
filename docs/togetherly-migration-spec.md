@@ -207,6 +207,29 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 ### Phase 6: Squad rhythm
 - Task board, daily standup prompts, deadline countdown and reminders, auto-archive, retro, profile of shipped squads.
 
+**Design (proposed, built in four slices, each its own PR):**
+
+1. **Task board.**
+   - `Task`: `squadId`, `title` (max 140), `ownerId` (optional, an active member), `status` (todo, doing, done), `createdBy`, `doneAt`.
+   - Any active member can create a task and move any task between columns (small trusted teams; matches "anyone can accept a summary"). Only the creator or the squad owner can delete.
+   - Same rules as context: non-members get 404, a closed squad is read-only, 50 open tasks per squad cap.
+   - Owner and title are validated server-side; the owner must be an active member of that squad.
+   - MCP: a read-only `get_tasks` tool (write tools stay deferred). Tasks are team-authored text, so the markdown carries the same untrusted-data header.
+   - UI: a "tasks" panel with three columns (stacked on phones), move buttons rather than drag and drop so it works on touch.
+2. **Deadline reminders and auto-close (Inngest).**
+   - A scheduled function runs hourly, posts a system message in the squad chat at 24h and 1h before the deadline, and closes the squad when the deadline passes.
+   - Each reminder is recorded on the squad (`remindersSent`) so a retry or a second run never posts twice.
+   - Closing is the existing read-only state; archive happens later, only if the owner asks (nothing is deleted automatically).
+3. **Standups.**
+   - A daily Inngest job posts a prompt in chat ("yesterday / today / blockers") for squads in `active` status with a deadline more than 6h away. Replies are ordinary chat messages, so they can be added to context like anything else.
+   - No separate standup data model: less to build and nothing new to secure.
+   - Owner can switch standups off per squad.
+4. **Retro and shipped profile.**
+   - When a squad closes, each member may submit one `Retro` (text, wouldTeamAgain); visible only to members of that squad.
+   - A shipped-squads list on a user's profile shows title, goal and date only, never chat, context, tasks or retros.
+
+**Decisions to confirm:** members (not only the owner) can move tasks; reminders use chat system messages, not email; standups are plain chat prompts with no new data model; retros are visible to the whole squad, not private.
+
 ## 11. MVP scope
 
 **Included:** squads with approval, squad chat and call, Add to context, context panel, markdown export, personal access tokens, read-only MCP server.
