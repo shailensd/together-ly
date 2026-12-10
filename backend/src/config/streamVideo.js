@@ -14,13 +14,18 @@ const videoClient = () => (client ??= new StreamClient(ENV.STREAM_API_KEY, ENV.S
 
 const squadCall = (squadId) => videoClient().video.call(SQUAD_CALL_TYPE, squadChannelId(squadId));
 
+// The role the "squad" call type grants join permission to. It must be set explicitly: a member
+// added without a role is treated as an ordinary "user", which that call type gives nothing.
+export const CALL_MEMBER_ROLE = 'call_member';
+
 // Makes sure the squad's call exists and that this user may join it. Called only after the
 // backend has verified the user is an active member of an open squad.
 export const ensureSquadCall = async (squadId, userId) => {
     const call = squadCall(squadId);
-    await call.getOrCreate({ data: { created_by_id: userId, members: [{ user_id: userId }] } });
-    // getOrCreate only sets members when it creates the call, so add this person explicitly.
-    await call.updateCallMembers({ update_members: [{ user_id: userId }] });
+    await call.getOrCreate({ data: { created_by_id: userId, members: [{ user_id: userId, role: CALL_MEMBER_ROLE }] } });
+    // getOrCreate only sets members when it creates the call, so add this person explicitly. This also
+    // corrects the role of anyone who was added earlier without one.
+    await call.updateCallMembers({ update_members: [{ user_id: userId, role: CALL_MEMBER_ROLE }] });
     return { callType: SQUAD_CALL_TYPE, callId: squadChannelId(squadId) };
 };
 
