@@ -79,12 +79,12 @@ const CustomChannelHeader = () => {
                     </button>
                 )}
 
-                <button className="icon-btn" onClick={() => startCall(false)} title="Start video call">
-                    <VideoIcon className="size-4" />
-                </button>
-
                 <button className="icon-btn" onClick={() => startCall(true)} title="Start audio call">
                     <PhoneIcon className="size-4" />
+                </button>
+
+                <button className="icon-btn" onClick={() => startCall(false)} title="Start video call">
+                    <VideoIcon className="size-4" />
                 </button>
             </div>
 
