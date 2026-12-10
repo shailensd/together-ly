@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, BookMarkedIcon, PinIcon, SparklesIcon, UsersIcon, VideoIcon } from "lucide-react";
+import { ArrowLeftIcon, BookMarkedIcon, ListChecksIcon, PinIcon, SparklesIcon, UsersIcon, VideoIcon } from "lucide-react";
 import { useChannelStateContext } from "stream-chat-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
 import SummaryPanel from "./SummaryPanel";
+import TaskPanel from "./TaskPanel";
 import { getSquad } from "../../lib/api";
 import { formatCountdown } from "../../lib/time";
 
@@ -25,6 +26,7 @@ const CustomChannelHeader = () => {
     const [showSquad, setShowSquad] = useState(false);
     const [showContext, setShowContext] = useState(false);
     const [showSummary, setShowSummary] = useState(false);
+    const [showTasks, setShowTasks] = useState(false);
     const [showPinnedMessages, setShowPinnedMessages] = useState(false);
     const [pinnedMessages, setPinnedMessages] = useState([]);
 
@@ -73,6 +75,13 @@ const CustomChannelHeader = () => {
                 )}
 
                 {squadId && (
+                    <button className="icon-btn" onClick={() => setShowTasks(true)} title="Task board">
+                        <ListChecksIcon className="size-4" />
+                        <span>tasks</span>
+                    </button>
+                )}
+
+                {squadId && (
                     <button className="icon-btn" onClick={() => setShowSummary(true)} title="AI summary of the context">
                         <SparklesIcon className="size-4" />
                         <span>summary</span>
@@ -89,6 +98,7 @@ const CustomChannelHeader = () => {
             </div>
 
             {showContext && <ContextPanel squadId={squadId} onClose={() => setShowContext(false)} />}
+            {showTasks && <TaskPanel squadId={squadId} onClose={() => setShowTasks(false)} />}
             {showSummary && <SummaryPanel squadId={squadId} onClose={() => setShowSummary(false)} />}
             {showSquad && <SquadPanel squadId={squadId} onClose={() => setShowSquad(false)} />}
 
