@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, BookMarkedIcon, PinIcon, UsersIcon, VideoIcon } from "lucide-react";
+import { ArrowLeftIcon, BookMarkedIcon, PinIcon, SparklesIcon, UsersIcon, VideoIcon } from "lucide-react";
 import { useChannelStateContext } from "stream-chat-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router";
 import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
+import SummaryPanel from "./SummaryPanel";
 import { getSquad } from "../../lib/api";
 import { formatCountdown } from "../../lib/time";
 
@@ -23,6 +24,7 @@ const CustomChannelHeader = () => {
 
     const [showSquad, setShowSquad] = useState(false);
     const [showContext, setShowContext] = useState(false);
+    const [showSummary, setShowSummary] = useState(false);
     const [showPinnedMessages, setShowPinnedMessages] = useState(false);
     const [pinnedMessages, setPinnedMessages] = useState([]);
 
@@ -67,6 +69,13 @@ const CustomChannelHeader = () => {
                     </button>
                 )}
 
+                {squadId && (
+                    <button className="icon-btn" onClick={() => setShowSummary(true)} title="AI summary of the context">
+                        <SparklesIcon className="size-4" />
+                        <span>summary</span>
+                    </button>
+                )}
+
                 <button className="icon-btn" onClick={handleVideoCall} title="Start video call">
                     <VideoIcon className="size-4" />
                 </button>
@@ -77,6 +86,7 @@ const CustomChannelHeader = () => {
             </div>
 
             {showContext && <ContextPanel squadId={squadId} onClose={() => setShowContext(false)} />}
+            {showSummary && <SummaryPanel squadId={squadId} onClose={() => setShowSummary(false)} />}
             {showSquad && <SquadPanel squadId={squadId} onClose={() => setShowSquad(false)} />}
 
             {showPinnedMessages && (

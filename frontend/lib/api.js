@@ -117,3 +117,26 @@ export async function refreshContextEntry(squadId, entryId) {
     const response = await axiosInstance.post(`/squads/${squadId}/context/${entryId}/refresh`);
     return response.data;
 }
+
+// ---- AI summary of the shared context ------------------------------------
+// Resolves to { configured, dailyLimit, generationsToday, accepted, proposed }.
+export async function getSummary(squadId) {
+    const response = await axiosInstance.get(`/squads/${squadId}/summary`);
+    return response.data;
+}
+
+// Can take up to about a minute (the model "thinks"), so there is deliberately no short timeout.
+export async function generateSummary(squadId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/summary/generate`);
+    return response.data.summary;
+}
+
+export async function acceptSummary(squadId, summaryId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/summary/${summaryId}/accept`);
+    return response.data.summary;
+}
+
+export async function rejectSummary(squadId, summaryId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/summary/${summaryId}/reject`);
+    return response.data.summary;
+}
