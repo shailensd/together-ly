@@ -140,7 +140,12 @@ const HomePage = () => {
                             <Channel channel={activeChannel}>
                                 <Window>
                                     <CustomChannelHeader />
-                                    <MessageList Message={ContextAwareMessage} customMessageActions={customMessageActions} />
+                                    <MessageList
+                                        Message={ContextAwareMessage}
+                                        customMessageActions={customMessageActions}
+                                        // no "pin": adding a message to the squad context covers that need
+                                        messageActions={["delete", "edit", "flag", "markUnread", "mute", "quote", "react", "reply"]}
+                                    />
                                     <MessageInput />
                                 </Window>
 

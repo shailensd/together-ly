@@ -1,9 +1,8 @@
-import { ArrowLeftIcon, BookMarkedIcon, ListChecksIcon, PinIcon, SparklesIcon, UsersIcon, VideoIcon } from "lucide-react";
+import { ArrowLeftIcon, BookMarkedIcon, ListChecksIcon, PhoneIcon, SparklesIcon, UsersIcon, VideoIcon } from "lucide-react";
 import { useChannelStateContext } from "stream-chat-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
-import PinnedMessagesModal from "./PinnedMessagesModal";
 import SquadPanel from "./SquadPanel";
 import ContextPanel from "./ContextPanel";
 import SummaryPanel from "./SummaryPanel";
@@ -27,22 +26,14 @@ const CustomChannelHeader = () => {
     const [showContext, setShowContext] = useState(false);
     const [showSummary, setShowSummary] = useState(false);
     const [showTasks, setShowTasks] = useState(false);
-    const [showPinnedMessages, setShowPinnedMessages] = useState(false);
-    const [pinnedMessages, setPinnedMessages] = useState([]);
-
-    const handleShowPinned = async () => {
-        const channelState = await channel.query();
-        setPinnedMessages(channelState.pinned_messages);
-        setShowPinnedMessages(true);
-    };
-
-    const handleVideoCall = async () => {
-        if (channel) {
-            const callUrl = `${window.location.origin}/call/${channel.id}`;
-            await channel.sendMessage({
-                text: `I've started a video call. Join me here: ${callUrl}`,
-            });
-        }
+    // Both buttons post a link to the same call room. The audio link has ?audio=1, which makes
+    // the call page join with the camera off (anyone can still switch it on inside the call).
+    const startCall = async (audioOnly) => {
+        if (!channel) return;
+        const callUrl = `${window.location.origin}/call/${channel.id}${audioOnly ? "?audio=1" : ""}`;
+        await channel.sendMessage({
+            text: `I've started ${audioOnly ? "an audio" : "a video"} call. Join me here: ${callUrl}`,
+        });
     };
 
     return (
@@ -88,12 +79,12 @@ const CustomChannelHeader = () => {
                     </button>
                 )}
 
-                <button className="icon-btn" onClick={handleVideoCall} title="Start video call">
+                <button className="icon-btn" onClick={() => startCall(false)} title="Start video call">
                     <VideoIcon className="size-4" />
                 </button>
 
-                <button className="icon-btn" onClick={handleShowPinned} title="Pinned messages">
-                    <PinIcon className="size-4" />
+                <button className="icon-btn" onClick={() => startCall(true)} title="Start audio call">
+                    <PhoneIcon className="size-4" />
                 </button>
             </div>
 
@@ -102,12 +93,6 @@ const CustomChannelHeader = () => {
             {showSummary && <SummaryPanel squadId={squadId} onClose={() => setShowSummary(false)} />}
             {showSquad && <SquadPanel squadId={squadId} onClose={() => setShowSquad(false)} />}
 
-            {showPinnedMessages && (
-                <PinnedMessagesModal
-                    pinnedMessages={pinnedMessages}
-                    onClose={() => setShowPinnedMessages(false)}
-                />
-            )}
         </div>
     );
 };
