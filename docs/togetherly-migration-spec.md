@@ -211,7 +211,7 @@ Auth: per-user **personal access tokens** (random, shown once, stored hashed, re
 
 Cut from the original idea: **retros, the shipped-squads profile and daily standups.** The task board shows who is doing what, which a standup bot would only imitate, and retros only matter after a squad ends, which nothing in the app is about yet.
 
-1. **Task board** (backend built; UI next).
+1. **Task board** (built: API, MCP tool and board panel).
    - `Task`: `squadId`, `title` (max 140), `ownerId` (optional, must be an active member), `status` (todo, doing, done), `createdBy`, `doneAt`.
    - Any active member can create a task and move any task between columns (small trusted teams; matches "anyone can accept a summary"). Only the creator or the squad owner can delete.
    - Same rules as context: non-members get 404, a closed squad is read-only, 50 open tasks per squad cap.

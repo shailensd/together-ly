@@ -140,3 +140,27 @@ export async function rejectSummary(squadId, summaryId) {
     const response = await axiosInstance.post(`/squads/${squadId}/summary/${summaryId}/reject`);
     return response.data.summary;
 }
+
+// ---- Task board ----------------------------------------------------------
+// Every call resolves to the full, current list of tasks, so the screen never
+// has to guess how one change affects the others.
+export async function getTasks(squadId) {
+    const response = await axiosInstance.get(`/squads/${squadId}/tasks`);
+    return response.data.tasks;
+}
+
+export async function createTask(squadId, { title, ownerId }) {
+    const response = await axiosInstance.post(`/squads/${squadId}/tasks`, { title, ownerId });
+    return response.data.tasks;
+}
+
+// changes: any of { title, status, ownerId } (ownerId: null un-assigns).
+export async function updateTask(squadId, taskId, changes) {
+    const response = await axiosInstance.patch(`/squads/${squadId}/tasks/${taskId}`, changes);
+    return response.data.tasks;
+}
+
+export async function deleteTask(squadId, taskId) {
+    const response = await axiosInstance.delete(`/squads/${squadId}/tasks/${taskId}`);
+    return response.data.tasks;
+}
