@@ -32,9 +32,13 @@ const SUMMARY_TIMEOUT_MS = 45000;
 const canRetry = (error) =>
     error.code === 'network' || (error.code === 'provider' && (error.status === 429 || error.status >= 500));
 
+// Room for the reply. A summary is usually 2,500-3,500 tokens; at 4,000 one run was cut off
+// mid-JSON and had to be thrown away. This is a ceiling, not a cost: the model stops when done.
+const SUMMARY_MAX_TOKENS = 8000;
+
 const askModel = async (prompt) => {
     const call = () =>
-        generateText({ system: prompt.system, user: prompt.user, maxTokens: 4000, temperature: 0.2, timeoutMs: SUMMARY_TIMEOUT_MS });
+        generateText({ system: prompt.system, user: prompt.user, maxTokens: SUMMARY_MAX_TOKENS, temperature: 0.2, timeoutMs: SUMMARY_TIMEOUT_MS });
     try {
         return await call();
     } catch (error) {

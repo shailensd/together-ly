@@ -15,7 +15,7 @@ export const ENV = {
     // LLM access via OpenRouter (used for context structuring). The key is optional: without it
     // the rest of the app works and LLM features report "not configured".
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
-    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free',
+    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'meta/muse-ember-1.1:free',
     LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 25000,
     // Structuring limits: generations per squad per 24h, how much context goes into one prompt,
     // and the pause before the single retry when the model is busy.

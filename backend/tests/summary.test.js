@@ -120,6 +120,8 @@ describe('generating a summary', () => {
         const stored = await ContextSummary.findById(s.id);
         expect(stored.sections.decisions).toHaveLength(1);
         expect(stored.sections.conflicts).toHaveLength(1);
+        // Room for a full reply: a 4,000-token cap once cut a summary off mid-JSON.
+        expect(llm.generateText.mock.calls[0][0].maxTokens).toBe(8000);
     });
 
     it('replaces internal refs written inside a line with the teammate\'s name', async () => {
