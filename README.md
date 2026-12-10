@@ -1,41 +1,43 @@
-# Togetherly
+# Togetherly Squads
 
-A modern real-time chat and video calling application built with React, Express, and Stream.
+Small, invite-only teams with a goal and a deadline. A squad has chat and video calls, and any member can click **Add to context** on a message to build a shared, attributed record of what the team decided. Teammates' AI tools (Claude Code, Cursor, ...) read that record through a **read-only MCP server**, so everyone's AI works from the same source of truth.
 
 ## ✨ Features
 
-- **Real-time Messaging** - Instant messaging with typing indicators and read receipts powered by Stream Chat
-- **Video & Voice Calls** - High-quality video conferencing using Stream Video SDK
-- **Channel Management** - Create public/private channels, invite members, and manage channel settings
-- **User Authentication** - Secure authentication and authorization with Clerk
-- **Pinned Messages** - Pin important messages for easy access
-- **Custom UI Components** - Polished custom channel headers, previews, and modals
-- **Responsive Design** - Beautiful Tailwind CSS styling that works on all devices
-- **Error Tracking** - Integrated Sentry for monitoring and debugging
-- **Background Jobs** - Scheduled tasks with Inngest
+- **Squads** - 2 to 6 people, a goal, a deadline with a live countdown, invite code, owner approval for joins. Non-members cannot see a squad at all.
+- **Chat and video calls** - Stream Chat and Stream Video. Only the backend creates squad channels.
+- **Add to context** - Turn any chat message into an attributed entry (decision, spec, blocker, note). The server reads the text from Stream itself, so quotes cannot be forged; entries are never hand-edited.
+- **Context panel** - Filter, re-tag, supersede or restore entries, refresh one from its source message, and export everything as Markdown.
+- **AI summary** - Generate a structured summary (decisions, requirements, API contracts, open questions, conflicts) with a language model. It is only a proposal: a member reviews it and accepts or rejects it, and every line names its source entries.
+- **Connect AI tools** - Personal access tokens (stored hashed, shown once, revocable) let your own AI tools read your squads' context over MCP. See [docs/connect-ai-tools.md](docs/connect-ai-tools.md).
+- **Safety defaults** - Secret scanning before anything is stored, rate limits, a closed squad is read-only, and everything read from the context is labelled as untrusted data for AI tools.
+- **Error tracking and background jobs** - Sentry and Inngest.
+
+Design decisions and the phase plan live in [docs/togetherly-migration-spec.md](docs/togetherly-migration-spec.md).
+
+## 🧭 Status
+
+Built: squads and approval, chat and calls, Add to context, context quality tools, tokens and the MCP server, AI summaries, the terminal-style UI.
+Planned next ("squad rhythm"): task board, deadline reminders and auto-close, daily standups, retros.
 
 ## 🏗️ Tech Stack
 
 ### Frontend
-- **React 19** - Modern React with hooks
-- **Vite** - Lightning-fast build tool and dev server
-- **Stream Chat React** - Pre-built chat UI components
-- **Stream Video React SDK** - Video calling components
-- **Clerk React** - Authentication components
-- **TanStack Query** - Powerful async state management
-- **Tailwind CSS 4** - Utility-first CSS framework
-- **React Router 7** - Client-side routing
-- **Axios** - HTTP client
-- **Lucide React** - Beautiful icon library
+- **React 19**, **Vite 7**, **React Router 7**
+- **Tailwind CSS 4** (design tokens in `src/index.css`)
+- **TanStack Query** for server state
+- **Stream Chat React** and **Stream Video React SDK**
+- **Clerk React** for sign-in
+- **Axios**, **Lucide React**, **Sentry**
 
 ### Backend
-- **Node.js & Express 5** - Fast, minimalist web framework
-- **MongoDB & Mongoose** - NoSQL database and ODM
-- **Stream Chat** - Real-time messaging infrastructure
-- **Clerk Express** - Server-side authentication middleware
-- **Inngest** - Reliable background job processing
-- **Sentry** - Application monitoring and error tracking
-- **CORS** - Cross-origin resource sharing
+- **Node.js and Express 5**, **MongoDB and Mongoose 9**
+- **Zod 4** request validation
+- **Clerk Express** auth, **Stream Chat** server SDK
+- **@modelcontextprotocol/sdk** for the read-only MCP server (`/mcp`)
+- **OpenRouter** (plain HTTPS, no SDK) for AI summaries
+- **Inngest** background jobs, **Sentry** monitoring, **helmet** and **express-rate-limit**
+- **Vitest, Supertest and mongodb-memory-server** for tests
 
 ## 📋 Prerequisites
 
@@ -45,6 +47,7 @@ A modern real-time chat and video calling application built with React, Express,
 - Clerk account (for authentication)
 - Sentry account (optional, for error tracking)
 - Inngest account (optional, for background jobs)
+- OpenRouter API key (optional, only for AI summaries)
 
 ## 🚀 Getting Started
 
@@ -151,57 +154,37 @@ The application will be available at:
 
 ```
 Togetherly/
+├── .github/workflows/ci.yml       # backend tests, frontend lint + build
+├── docs/
+│   ├── togetherly-migration-spec.md   # source of truth: decisions and phases
+│   └── connect-ai-tools.md            # how to connect Claude Code / Cursor
 ├── backend/
 │   ├── src/
-│   │   ├── server.js              # Express app entry point
-│   │   ├── config/                # Configuration files
-│   │   │   ├── db.js              # MongoDB connection
-│   │   │   ├── env.js             # Environment variables
-│   │   │   ├── inngest.js         # Inngest client setup
-│   │   │   └── stream.js          # Stream client setup
-│   │   ├── controllers/           # Route controllers
-│   │   │   └── chat.controller.js # Chat-related endpoints
-│   │   ├── middlewares/           # Express middlewares
-│   │   │   └── auth.middleware.js # Authentication middleware
-│   │   ├── models/                # Mongoose models
-│   │   │   └── user.model.js      # User schema
-│   │   └── routes/                # API routes
-│   │       └── chat.route.js      # Chat routes
+│   │   ├── server.js, app.js      # entry point, middleware, routes
+│   │   ├── config/                # env, db, stream, inngest
+│   │   ├── controllers/           # chat, squad, context, summary, token
+│   │   ├── routes/                # chat, squad, token, mcp
+│   │   ├── services/              # context rules, llm client, summary logic
+│   │   ├── models/                # user, squad, membership, contextEntry,
+│   │   │                          # contextSummary, apiToken
+│   │   ├── mcp/server.js          # read-only MCP tools
+│   │   ├── middlewares/           # auth, squad membership / owner checks
+│   │   └── validators/            # Zod schemas
+│   ├── scripts/llm-check.mjs      # checks your OpenRouter key and model
+│   ├── tests/                     # Vitest + Supertest, real in-memory MongoDB
 │   ├── instrument.mjs             # Sentry instrumentation
-│   ├── package.json
-│   └── vercel.json                # Vercel deployment config
+│   └── vercel.json
 │
 └── frontend/
     ├── src/
-    │   ├── main.jsx               # React entry point
-    │   ├── App.jsx                # Main app component
-    │   ├── components/            # React components
-    │   │   ├── CreateChannelModal.jsx
-    │   │   ├── CustomChannelHeader.jsx
-    │   │   ├── CustomChannelPreview.jsx
-    │   │   ├── InviteModal.jsx
-    │   │   ├── MembersModal.jsx
-    │   │   ├── PageLoader.jsx
-    │   │   ├── PinnedMessagesModal.jsx
-    │   │   └── UsersList.jsx
-    │   ├── hooks/                 # Custom React hooks
-    │   │   └── useStreamChat.js   # Stream chat hook
-    │   ├── pages/                 # Page components
-    │   │   ├── AuthPage.jsx       # Login/signup page
-    │   │   ├── CallPage.jsx       # Video call page
-    │   │   └── HomePage.jsx       # Main chat page
-    │   └── styles/                # CSS files
-    │       ├── auth.css
-    │       └── stream-chat-theme.css
-    ├── lib/                       # Utility libraries
-    │   ├── api.js                 # API client
-    │   └── axios.js               # Axios configuration
-    ├── providers/                 # React context providers
-    │   └── AuthProvider.jsx       # Authentication provider
-    ├── public/                    # Static assets
-    ├── index.html
-    ├── vite.config.js
-    ├── package.json
+    │   ├── pages/                 # AuthPage, HomePage, CallPage
+    │   ├── components/            # SquadPanel, ContextPanel, SummaryPanel,
+    │   │                          # AddToContextModal, AccessTokensModal,
+    │   │                          # CreateSquadModal, JoinSquadModal, ...
+    │   ├── hooks/useStreamChat.js
+    │   └── styles/                # stream-chat-theme.css and friends
+    ├── lib/                       # api.js (API client), axios.js
+    ├── providers/                 # AuthProvider
     └── vercel.json
 ```
 
@@ -234,11 +217,18 @@ VITE_API_BASE_URL=https://your-backend.vercel.app/api
 
 ## 🔑 API Endpoints
 
-### Chat Routes
-- `POST /api/chat/token` - Generate Stream chat token
-- `POST /api/chat/channel` - Create a new channel
-- `GET /api/chat/channels` - Get user's channels
-- Additional endpoints in `backend/src/routes/chat.route.js`
+All `/api` routes require sign-in and are rate limited. A squad you are not an active member of returns 404, the same as one that does not exist.
+
+| Area | Endpoints |
+| --- | --- |
+| Chat | `GET /api/chat/token` |
+| Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `DELETE /api/squads/:id/members/:userId` |
+| Context | `POST` and `GET /api/squads/:id/context`, export as Markdown, `PATCH` an entry's tag, supersede, restore, refresh from source, `DELETE` |
+| AI summary | `GET /api/squads/:id/summary`, `POST /api/squads/:id/summary/generate`, `POST .../summary/:summaryId/accept` and `/reject` |
+| Access tokens | `POST`, `GET /api/tokens`, `DELETE /api/tokens/:id` |
+| MCP | `POST /mcp` with `Authorization: Bearer tgl_...`. Tools: `list_squads`, `get_squad_info`, `get_team_context`, `get_structured_summary` (all read-only) |
+
+Routes are defined in `backend/src/routes/`.
 
 ## 🛠️ Development
 
@@ -252,6 +242,13 @@ npm run dev  # Runs with nodemon for auto-reload
 ```bash
 cd frontend
 npm run dev  # Runs Vite dev server with HMR
+```
+
+### Tests
+```bash
+cd backend
+npm test            # uses an in-memory MongoDB; Stream and the LLM are mocked
+npm run llm:check   # optional: verifies your OpenRouter key and model (prints no key)
 ```
 
 ### Linting
