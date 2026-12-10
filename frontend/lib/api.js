@@ -38,6 +38,22 @@ export async function closeSquad(squadId) {
     return response.data.squad;
 }
 
+// Owner only, closed squads only. Archiving hides the squad from everyone's list; it can be restored.
+export async function archiveSquad(squadId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/archive`);
+    return response.data.squad;
+}
+
+export async function unarchiveSquad(squadId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/unarchive`);
+    return response.data.squad;
+}
+
+// Owner only, closed or archived squads only. Permanent: removes the squad, its chat and all its data.
+export async function deleteSquad(squadId) {
+    await axiosInstance.delete(`/squads/${squadId}`);
+}
+
 // Owner only. Moves the deadline later. A squad that closed because time ran out is reopened;
 // one the owner closed by hand cannot be extended (the server says so).
 export async function extendSquadDeadline(squadId, deadline) {

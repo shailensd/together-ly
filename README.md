@@ -224,7 +224,7 @@ All `/api` routes require sign-in and are rate limited. A squad you are not an a
 | Area | Endpoints |
 | --- | --- |
 | Chat | `GET /api/chat/token` |
-| Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `POST /api/squads/:id/extend` (owner), `POST /api/squads/:id/close` (owner, final), `DELETE /api/squads/:id/members/:userId` |
+| Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `POST /api/squads/:id/extend` (owner), `POST /api/squads/:id/archive` and `/unarchive` (owner, closed squads), `DELETE /api/squads/:id` (owner, closed or archived squads, permanent), `POST /api/squads/:id/close` (owner, final), `DELETE /api/squads/:id/members/:userId` |
 | Context | `POST` and `GET /api/squads/:id/context`, export as Markdown, `PATCH` an entry's tag, supersede, restore, refresh from source, `DELETE` |
 | AI summary | `GET /api/squads/:id/summary`, `POST /api/squads/:id/summary/generate`, `POST .../summary/:summaryId/accept` and `/reject` |
 | Tasks | `GET` and `POST /api/squads/:id/tasks`, `PATCH` and `DELETE /api/squads/:id/tasks/:taskId` |

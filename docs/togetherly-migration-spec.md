@@ -228,6 +228,11 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
    - An open squad just gets the new deadline. A squad that **closed because its deadline passed** is **reopened**: the chat is unfrozen first (if Stream fails nothing changes and the owner retries), then the status is restored. A squad the **owner closed by hand stays closed** (they were told it is final), as do squads closed before reasons were recorded (`closedReason` missing is treated as the owner).
    - Extending re-arms the reminder for the new deadline and posts a notice in the chat. The update repeats the state it read as a condition, so a concurrent change makes it update nothing and ask the owner to retry.
 
+2c. **Archive and delete** (built, owner only; closed squads only).
+   - `POST /:id/archive` hides a closed squad from everyone's list (status `archived`, chat flagged `squadArchived`); `POST /:id/unarchive` restores it as closed. A running squad cannot be archived, so archiving never silently stops one.
+   - `DELETE /:id` permanently removes a closed or archived squad: the Stream chat first (if that fails nothing changed), then context entries, summaries, tasks and memberships, and the squad record last so an interrupted delete can be run again. The UI asks for the squad name to be typed.
+   - Stream refuses `$ne`/`$exists` filters on custom fields, so the sidebar hides archived squads in the browser (`channelRenderFilterFn`), which also needs no backfill of old channels.
+
 3. **Deadline reminder** (built).
    - One system message in the squad chat, from an Inngest job that runs every 15 minutes (short squads need that granularity).
    - **When:** 24 hours before the deadline, or **half the squad's whole lifetime before it if that is shorter**. A 2-day squad is reminded a day before the end, a 10-hour squad at the halfway point (5 hours before), a 2-hour squad 1 hour before. A squad shorter than 2 hours gets none: its countdown is always on screen. The rule is `reminderLeadMs` in `reminder.service.js`, the only place it is defined.

@@ -42,7 +42,11 @@ export const createMcpServer = (userId) => {
         },
         async () => {
             const memberships = await Membership.find({ userId, status: 'active' });
-            const found = await Squad.find({ _id: { $in: memberships.map((m) => m.squadId) } }).sort({ deadline: 1 });
+            // Archived squads are hidden from the list, like in the app.
+            const found = await Squad.find({
+                _id: { $in: memberships.map((m) => m.squadId) },
+                status: { $ne: 'archived' },
+            }).sort({ deadline: 1 });
             const squads = await Promise.all(found.map((s) => closeIfExpired(s)));
             return text(
                 JSON.stringify(

@@ -6,6 +6,9 @@ import toast from "react-hot-toast";
 import { CopyIcon, XIcon } from "lucide-react";
 import {
     closeSquad,
+    archiveSquad,
+    unarchiveSquad,
+    deleteSquad,
     extendSquadDeadline,
     approveSquadMember,
     getApiErrorMessage,
@@ -47,6 +50,45 @@ const SquadPanel = ({ squadId, onClose }) => {
             setConfirmingClose(false);
         },
     });
+    // Archive hides a closed squad from everyone's list (reversible). Delete removes it for good,
+    // and asks the owner to type the squad's name first so it cannot happen by a stray click.
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
+    const [typedName, setTypedName] = useState("");
+    const leaveSquad = () => {
+        queryClient.invalidateQueries({ queryKey: ["squad", squadId] });
+        setSearchParams({});
+        onClose();
+    };
+    const archive = useMutation({
+        mutationFn: () => (squad.status === "archived" ? unarchiveSquad(squadId) : archiveSquad(squadId)),
+        onSuccess: () => {
+            if (squad.status === "archived") {
+                toast.success("Squad restored");
+                queryClient.invalidateQueries({ queryKey: ["squad", squadId] });
+            } else {
+                toast.success("Squad archived");
+                leaveSquad();
+            }
+        },
+        onError: (err) => toast.error(getApiErrorMessage(err)),
+    });
+    // Leave the squad view BEFORE deleting: Stream tells an open chat its channel was deleted, and
+    // a chat view still showing it crashes the page. Toasts are global, so they still show after
+    // this panel has gone.
+    const [deleting, setDeleting] = useState(false);
+    const destroy = async () => {
+        setDeleting(true);
+        setSearchParams({});
+        onClose();
+        try {
+            await deleteSquad(squadId);
+            queryClient.removeQueries({ queryKey: ["squad", squadId] });
+            toast.success("Squad deleted");
+        } catch (err) {
+            toast.error(getApiErrorMessage(err));
+        }
+    };
+
     // Extending is open to the owner while the squad is running, and after it closed BECAUSE the
     // deadline passed (that reopens it). A squad the owner closed by hand cannot be extended.
     const [extending, setExtending] = useState(false);
@@ -218,6 +260,55 @@ const SquadPanel = ({ squadId, onClose }) => {
                                             className="btn btn-secondary btn-small"
                                             disabled={close.isPending}
                                             onClick={() => setConfirmingClose(false)}
+                                        >
+                                            cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {isOwner && squad && isClosed && (
+                        <div className="mb-4 flex flex-col gap-2">
+                            <div className="flex gap-4">
+                                <button className="link-action" disabled={archive.isPending} onClick={() => archive.mutate()}>
+                                    {squad.status === "archived" ? "restore squad" : "archive squad"}
+                                </button>
+                                {!confirmingDelete && (
+                                    <button className="link-danger" onClick={() => setConfirmingDelete(true)}>
+                                        delete squad
+                                    </button>
+                                )}
+                            </div>
+                            {confirmingDelete && (
+                                <div className="border border-danger/50 p-3 flex flex-col gap-2">
+                                    <p className="text-xs text-fg">
+                                        delete this squad for good? the chat, context, summaries, tasks and members are
+                                        removed and this cannot be undone. type the squad name to confirm.
+                                    </p>
+                                    <input
+                                        className="form-input"
+                                        aria-label="type the squad name to confirm"
+                                        placeholder={squad.title}
+                                        value={typedName}
+                                        onChange={(e) => setTypedName(e.target.value)}
+                                    />
+                                    <div className="flex gap-3">
+                                        <button
+                                            className="btn btn-primary btn-small"
+                                            disabled={typedName !== squad.title || deleting}
+                                            onClick={destroy}
+                                        >
+                                            {deleting ? "deleting..." : "delete forever"}
+                                        </button>
+                                        <button
+                                            className="btn btn-secondary btn-small"
+                                            disabled={deleting}
+                                            onClick={() => {
+                                                setConfirmingDelete(false);
+                                                setTypedName("");
+                                            }}
                                         >
                                             cancel
                                         </button>

@@ -1,6 +1,16 @@
 import * as Sentry from '@sentry/node';
 import { Squad } from '../models/squad.model.js';
-import { freezeSquadChannel, unfreezeSquadChannel, sendSquadSystemMessage } from '../config/stream.js';
+import { Membership } from '../models/membership.model.js';
+import { Task } from '../models/task.model.js';
+import { ContextEntry } from '../models/contextEntry.model.js';
+import { ContextSummary } from '../models/contextSummary.model.js';
+import {
+    freezeSquadChannel,
+    unfreezeSquadChannel,
+    sendSquadSystemMessage,
+    setSquadChannelArchived,
+    deleteSquadChannel,
+} from '../config/stream.js';
 
 const OPEN_STATUSES = ['open', 'active'];
 const BATCH = 200;
@@ -105,4 +115,55 @@ export const extendDeadline = async (squad, newDeadline) => {
         Sentry.captureException(error, { tags: { component: 'squad-extend-notice' } });
     }
     return { squad: updated };
+};
+
+// Archiving hides a CLOSED squad from everyone's list; nothing is deleted and it can be restored.
+// Only closed squads qualify, so archiving can never silently stop a running squad.
+// The chat flag is set first: if Stream fails nothing has changed. The status update then requires
+// the squad to still be closed, so a concurrent change updates nothing.
+export const archiveSquad = async (squad, archive) => {
+    const from = archive ? 'closed' : 'archived';
+    if (squad.status !== from) {
+        return { status: 409, error: archive ? 'Only a closed squad can be archived' : 'This squad is not archived' };
+    }
+    try {
+        await setSquadChannelArchived(squad._id, archive);
+    } catch (error) {
+        Sentry.captureException(error, { tags: { component: 'squad-archive' } });
+        return { status: 502, error: 'Could not update the chat. Nothing was changed, please try again.' };
+    }
+    const updated = await Squad.findOneAndUpdate(
+        { _id: squad._id, status: from },
+        { $set: { status: archive ? 'archived' : 'closed' } },
+        { new: true }
+    );
+    if (!updated) return { status: 409, error: 'The squad changed while you were doing this. Reload and try again.' };
+    return { squad: updated };
+};
+
+// Permanently deletes a CLOSED or ARCHIVED squad and everything in it. Cannot be undone.
+// Order matters: the chat goes first (if that fails nothing has changed and a retry is safe),
+// then the data, and the squad record LAST so a half-finished delete can simply be run again.
+export const deleteSquad = async (squad) => {
+    if (!['closed', 'archived'].includes(squad.status)) {
+        return { status: 409, error: 'Close the squad before deleting it' };
+    }
+    try {
+        await deleteSquadChannel(squad._id);
+    } catch (error) {
+        // A channel that is already gone is fine: that is what we want.
+        if (error?.status !== 404 && error?.response?.status !== 404) {
+            Sentry.captureException(error, { tags: { component: 'squad-delete' } });
+            return { status: 502, error: 'Could not delete the chat. Nothing was changed, please try again.' };
+        }
+    }
+    const filter = { squadId: squad._id };
+    await Promise.all([
+        ContextEntry.deleteMany(filter),
+        ContextSummary.deleteMany(filter),
+        Task.deleteMany(filter),
+        Membership.deleteMany(filter),
+    ]);
+    await Squad.deleteOne({ _id: squad._id });
+    return { deleted: true };
 };

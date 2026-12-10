@@ -7,7 +7,7 @@ import {
     addSquadChannelMember,
     removeSquadChannelMember,
 } from '../config/stream.js';
-import { closeSquad as closeSquadNow, closeIfExpired, extendDeadline } from '../services/squadLifecycle.service.js';
+import { closeSquad as closeSquadNow, closeIfExpired, extendDeadline, archiveSquad, deleteSquad } from '../services/squadLifecycle.service.js';
 
 // The invite code is a secret: only the owner may see it.
 const toSquadJson = (squad, { isOwner = false } = {}) => {
@@ -202,4 +202,24 @@ export const extendSquadDeadline = async (req, res) => {
     const result = await extendDeadline(req.squad, req.body.deadline);
     if (result.error) return res.status(result.status).json({ error: result.error });
     res.json({ squad: toSquadJson(result.squad, { isOwner: true }) });
+};
+
+// Owner only. Hides a closed squad from everyone's list (reversible).
+export const archiveSquadNow = async (req, res) => {
+    const result = await archiveSquad(req.squad, true);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.json({ squad: toSquadJson(result.squad, { isOwner: true }) });
+};
+
+export const unarchiveSquad = async (req, res) => {
+    const result = await archiveSquad(req.squad, false);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.json({ squad: toSquadJson(result.squad, { isOwner: true }) });
+};
+
+// Owner only. Permanently deletes a closed or archived squad and all its data.
+export const deleteSquadNow = async (req, res) => {
+    const result = await deleteSquad(req.squad);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.status(204).end();
 };
