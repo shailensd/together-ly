@@ -80,7 +80,7 @@ CLIENT_URL=http://localhost:5173
 # Optional: LLM access through OpenRouter (context structuring). Backend only, never in the frontend.
 # Get a key at https://openrouter.ai/keys. Check it with: npm run llm:check
 # OPENROUTER_API_KEY=sk-or-...
-# OPENROUTER_MODEL=google/gemma-4-31b-it:free   (free model; see its data policy on openrouter.ai)
+# OPENROUTER_MODEL=meta/muse-ember-1.1:free   (default; a free model, see its data policy on openrouter.ai)
 # LLM_TIMEOUT_MS=25000
 # SUMMARY_DAILY_LIMIT=10          # AI summaries per squad per 24h
 # SUMMARY_MAX_INPUT_CHARS=30000  # context sent to the model per summary
