@@ -7,7 +7,8 @@
     "dev": "NODE_OPTIONS='--import ./instrument.mjs' nodemon src/server.js",
     "start": "NODE_OPTIONS='--import ./instrument.mjs' node src/server.js",
     "test": "vitest run",
-    "llm:check": "node scripts/llm-check.mjs"
+    "llm:check": "node scripts/llm-check.mjs",
+    "calls:setup": "node scripts/setup-call-type.mjs"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,7 @@
     "@clerk/express": "^1.7.61",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@sentry/node": "^10.35.0",
+    "@stream-io/node-sdk": "^0.9.9",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
