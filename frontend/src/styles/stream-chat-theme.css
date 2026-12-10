@@ -282,6 +282,12 @@
     font-weight: 400;
     color: var(--color-muted);
 }
+.chat-header__text {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    min-width: 0;
+}
 .chat-header__meta {
     font-size: 11px;
     color: var(--color-amber);
@@ -625,6 +631,13 @@
     /* the "~/squads/" decoration costs too much room on a phone */
     .chat-header__path::before {
         display: none;
+    }
+    /* stack the countdown under the title so the title gets the whole width */
+    .chat-header__text {
+        flex-direction: column;
+        align-items: stretch; /* keeps a long title inside the column so it truncates */
+        gap: 0;
+        overflow: hidden;
     }
     .chat-header {
         padding: 0 8px;

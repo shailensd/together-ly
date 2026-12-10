@@ -50,8 +50,11 @@ const CustomChannelHeader = () => {
                 <button className="icon-btn chat-header__back" onClick={() => setSearchParams({})} aria-label="Back to squads">
                     <ArrowLeftIcon className="size-4" />
                 </button>
-                <span className="chat-header__path truncate">{channel.data?.name ?? channel.id}</span>
-                {squad && <span className="chat-header__meta">{formatCountdown(squad.deadline)}</span>}
+                {/* title and countdown sit side by side on desktop and stacked on a phone */}
+                <div className="chat-header__text">
+                    <span className="chat-header__path truncate">{channel.data?.name ?? channel.id}</span>
+                    {squad && <span className="chat-header__meta">{formatCountdown(squad.deadline)}</span>}
+                </div>
             </div>
 
             <div className="flex items-center gap-1">
