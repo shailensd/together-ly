@@ -72,6 +72,12 @@ NODE_ENV=development
 # Frontend origin allowed by CORS
 CLIENT_URL=http://localhost:5173
 
+# Optional: LLM access through OpenRouter (context structuring). Backend only, never in the frontend.
+# Get a key at https://openrouter.ai/keys. Check it with: npm run llm:check
+# OPENROUTER_API_KEY=sk-or-...
+# OPENROUTER_MODEL=anthropic/claude-haiku-5.5
+# LLM_TIMEOUT_MS=30000
+
 # Optional: requests per minute per IP (defaults shown)
 # API_RATE_LIMIT=120
 # MCP_RATE_LIMIT=60

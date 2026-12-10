@@ -219,7 +219,7 @@ First vertical slice:
 5. ~~Are squads public in Discover by default, or invite-only?~~ **Decided:** invite-only by default. The owner can opt a squad into Discover, which then shows only the public spark card (goal, deadline, open roles). Joining a Discover squad still requires owner approval.
 6. Is Stream's pricing acceptable at target scale, or should chat be self-hosted?
 7. Hosting: stay on Vercel or move the MCP endpoint elsewhere?
-8. Which LLM provider and model for structuring, and who pays for usage?
+8. ~~Which LLM provider and model for structuring, and who pays for usage?~~ **Decided:** OpenRouter (OpenAI-compatible API, one key, any model). Default model `anthropic/claude-haiku-5.5`, changeable with `OPENROUTER_MODEL`. The platform's key pays; usage will be capped per squad per day when structuring is built. The key lives only in the backend environment (`OPENROUTER_API_KEY`). Squad context sent for structuring leaves our servers (OpenRouter and the model provider), so the UI must say so.
 
 ## 13. Testing strategy
 

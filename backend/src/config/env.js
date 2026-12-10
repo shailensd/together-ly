@@ -12,6 +12,11 @@ export const ENV = {
     INNGEST_EVENT_KEY: process.env.INNGEST_EVENT_KEY,
     INNGEST_SIGNING_KEY: process.env.INNGEST_SIGNING_KEY,
     CLIENT_URL: process.env.CLIENT_URL,
+    // LLM access via OpenRouter (used for context structuring). The key is optional: without it
+    // the rest of the app works and LLM features report "not configured".
+    OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
+    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'anthropic/claude-haiku-5.5',
+    LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 30000,
     // Requests per minute per IP. Defaults are deliberately modest; tests raise them.
     API_RATE_LIMIT: Number(process.env.API_RATE_LIMIT) || 120,
     MCP_RATE_LIMIT: Number(process.env.MCP_RATE_LIMIT) || 60,
