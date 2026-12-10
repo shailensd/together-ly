@@ -12,7 +12,7 @@ const ContextPanel = ({ squadId, onClose }) => {
     const [showReplaced, setShowReplaced] = useState(false);
 
     // Filter and toggle are part of the query key, so each combination is cached separately.
-    const { data: entries = [], isLoading } = useQuery({
+    const { data: entries = [], isLoading, isError, error, refetch } = useQuery({
         queryKey: ["squad-context", squadId, tagFilter, showReplaced],
         queryFn: () => getContextEntries(squadId, tagFilter, showReplaced),
     });
@@ -78,7 +78,16 @@ const ContextPanel = ({ squadId, onClose }) => {
                 <div className="modal__body">
                     {isLoading && <p className="text-muted cursor">loading</p>}
 
-                    {!isLoading && entries.length === 0 && (
+                    {isError && (
+                        <div className="flex flex-col items-start gap-2">
+                            <p className="text-danger">{getApiErrorMessage(error, "could not load the context")}</p>
+                            <button className="btn btn-secondary btn-small" onClick={() => refetch()}>
+                                try again
+                            </button>
+                        </div>
+                    )}
+
+                    {!isLoading && !isError && entries.length === 0 && (
                         <p className="text-muted">
                             nothing here yet. open a message&apos;s menu and choose &quot;Add to context&quot; to share
                             it with the squad&apos;s AI tools.
