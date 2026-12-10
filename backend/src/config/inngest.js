@@ -1,6 +1,7 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
 import { User } from "../models/user.model.js";
+import { closeExpiredSquads } from "../services/squadLifecycle.service.js";
 import { sendDueReminders } from "../services/reminder.service.js";
 import { upsertStreamUser, deleteStreamUser } from "./stream.js";
 
@@ -40,14 +41,18 @@ const deleteUserFromDB = inngest.createFunction(
     }
 );
 
-// Every 15 minutes: post the deadline reminder in any squad that is due one.
+// Every 15 minutes: close squads whose deadline has passed (so the chat freezes on time even if
+// nobody opens them), then post the deadline reminder in any squad that is due one.
 // Short squads (a few hours) need this granularity; the logic lives in the service so it is testable.
 const deadlineReminders = inngest.createFunction(
     { id: "deadline-reminders" },
     { cron: "*/15 * * * *" },
     async () => {
         await connectDB();
-        return sendDueReminders();
+        // Close first: a squad that just ended must not also get a reminder.
+        const closed = await closeExpiredSquads();
+        const reminders = await sendDueReminders();
+        return { closed, reminders };
     }
 );
 

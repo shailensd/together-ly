@@ -12,7 +12,7 @@ Small, invite-only teams with a goal and a deadline. A squad has chat and video 
 - **Connect AI tools** - Personal access tokens (stored hashed, shown once, revocable) let your own AI tools read your squads' context over MCP. See [docs/connect-ai-tools.md](docs/connect-ai-tools.md).
 - **Safety defaults** - Secret scanning before anything is stored, rate limits, a closed squad is read-only, and everything read from the context is labelled as untrusted data for AI tools.
 - **Task board** - Members add, assign and move tasks; AI tools read the board over MCP.
-- **Deadlines** - A squad closes at its deadline (or when the owner closes it) and becomes read-only, chat included. A reminder is posted in the chat before the end.
+- **Deadlines** - A squad closes at its deadline (or when the owner closes it) and becomes read-only, chat included. A reminder is posted in the chat before the end, and a 15-minute job closes expired squads on time.
 - **Error tracking and background jobs** - Sentry and Inngest (the reminder job runs every 15 minutes).
 
 Design decisions and the phase plan live in [docs/togetherly-migration-spec.md](docs/togetherly-migration-spec.md).
