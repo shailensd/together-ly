@@ -11,14 +11,16 @@ Small, invite-only teams with a goal and a deadline. A squad has chat and video 
 - **AI summary** - Generate a structured summary (decisions, requirements, API contracts, open questions, conflicts) with a language model. It is only a proposal: a member reviews it and accepts or rejects it, and every line names its source entries.
 - **Connect AI tools** - Personal access tokens (stored hashed, shown once, revocable) let your own AI tools read your squads' context over MCP. See [docs/connect-ai-tools.md](docs/connect-ai-tools.md).
 - **Safety defaults** - Secret scanning before anything is stored, rate limits, a closed squad is read-only, and everything read from the context is labelled as untrusted data for AI tools.
-- **Error tracking and background jobs** - Sentry and Inngest.
+- **Task board** - Members add, assign and move tasks; AI tools read the board over MCP.
+- **Deadlines** - A squad closes at its deadline (or when the owner closes it) and becomes read-only, chat included. A reminder is posted in the chat before the end, and a 15-minute job closes expired squads on time.
+- **Error tracking and background jobs** - Sentry and Inngest (the reminder job runs every 15 minutes).
 
 Design decisions and the phase plan live in [docs/togetherly-migration-spec.md](docs/togetherly-migration-spec.md).
 
 ## 🧭 Status
 
 Built: squads and approval, chat and calls, Add to context, context quality tools, tokens and the MCP server, AI summaries, the terminal-style UI.
-Planned next: a 24-hour deadline reminder. Task board and closing at the deadline are built.
+Also built: task board, closing at the deadline (or by the owner), and a deadline reminder in the chat.
 
 ## 🏗️ Tech Stack
 

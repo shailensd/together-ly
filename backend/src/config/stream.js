@@ -65,6 +65,22 @@ export const freezeSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { frozen: true } });
 };
 
+// The identity system notices are sent as. Stream's server-side API refuses a message
+// with no author, so notices come from this bot user (never added to any squad as a member).
+const BOT_USER = { id: 'togetherly-bot', name: 'Togetherly' };
+let botReady = false;
+
+// Posts a system notice (not a message from a person) in the squad's chat.
+export const sendSquadSystemMessage = async (squadId, text) => {
+    if (!botReady) {
+        await streamClient.upsertUser(BOT_USER);
+        botReady = true;
+    }
+    await streamClient
+        .channel('messaging', squadChannelId(squadId))
+        .sendMessage({ text, type: 'system', user_id: BOT_USER.id });
+};
+
 export const deleteSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).delete();
 };

@@ -28,7 +28,7 @@ const { Squad } = await import('../src/models/squad.model.js');
 const { Membership } = await import('../src/models/membership.model.js');
 const { Task } = await import('../src/models/task.model.js');
 const { ContextEntry } = await import('../src/models/contextEntry.model.js');
-const { closeIfExpired } = await import('../src/services/squadLifecycle.service.js');
+const { closeIfExpired, closeExpiredSquads } = await import('../src/services/squadLifecycle.service.js');
 
 let mongod;
 beforeAll(async () => {
@@ -182,5 +182,44 @@ describe('closing by hand', () => {
         expect((await as('alice').get(`/api/squads/${squad._id}/context`)).status).toBe(200);
         const leave = await request(app).delete(`/api/squads/${squad._id}/members/alice`).set('x-test-user', 'alice');
         expect(leave.status).toBe(200);
+    });
+});
+
+describe('the scheduled sweep', () => {
+    it('closes and freezes expired squads that nobody has opened, and leaves live ones alone', async () => {
+        const expired = await makeSquad();
+        const live = await makeSquad();
+        await expire(expired);
+        // nobody has read it: still "open" in the database
+        expect((await stored(expired)).status).toBe('open');
+
+        const result = await closeExpiredSquads();
+        expect(result).toEqual({ found: 1, closed: 1 });
+        expect((await stored(expired)).status).toBe('closed');
+        expect((await stored(live)).status).toBe('open');
+        expect(stream.freezeSquadChannel).toHaveBeenCalledTimes(1);
+        expect(String(stream.freezeSquadChannel.mock.calls[0][0])).toBe(expired._id);
+    });
+
+    it('does nothing the second time, and does not freeze a squad a member just closed', async () => {
+        const squad = await makeSquad();
+        await expire(squad);
+        await as('alice').get(`/api/squads/${squad._id}`); // closes it first
+        expect(await closeExpiredSquads()).toEqual({ found: 0, closed: 0 });
+        expect(stream.freezeSquadChannel).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes each squad once when the sweep overlaps itself and a member', async () => {
+        const squad = await makeSquad();
+        await expire(squad);
+        await Promise.all([closeExpiredSquads(), closeExpiredSquads(), as('alice').get(`/api/squads/${squad._id}`)]);
+        expect(stream.freezeSquadChannel).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores squads already closed by the owner', async () => {
+        const squad = await makeSquad();
+        await as('owner').post(`/api/squads/${squad._id}/close`);
+        await expire(squad);
+        expect(await closeExpiredSquads()).toEqual({ found: 0, closed: 0 });
     });
 });

@@ -3,6 +3,7 @@ import { Squad } from '../models/squad.model.js';
 import { freezeSquadChannel } from '../config/stream.js';
 
 const OPEN_STATUSES = ['open', 'active'];
+const BATCH = 200;
 
 // Closes a squad, once. Returns the closed squad, or the current squad if somebody
 // else closed it first.
@@ -33,4 +34,17 @@ export const closeSquad = async (squad) => {
 export const closeIfExpired = async (squad, now = new Date()) => {
     if (!squad || !OPEN_STATUSES.includes(squad.status) || squad.deadline > now) return squad;
     return closeSquad(squad);
+};
+
+// Closes every squad whose deadline has passed, whether or not anyone has opened it since.
+// Run by the scheduled job so the chat freezes on time. Safe to run repeatedly: closing
+// is atomic, so a squad someone else just closed is skipped and never frozen twice.
+export const closeExpiredSquads = async (now = new Date()) => {
+    const expired = await Squad.find({ status: { $in: OPEN_STATUSES }, deadline: { $lte: now } }).limit(BATCH);
+    let closed = 0;
+    for (const squad of expired) {
+        const result = await closeIfExpired(squad, now);
+        if (result?.status === 'closed') closed++;
+    }
+    return { found: expired.length, closed };
 };
