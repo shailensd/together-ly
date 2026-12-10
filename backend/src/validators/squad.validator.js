@@ -15,6 +15,16 @@ const deadlineField = z.coerce
     .refine((d) => d.getTime() > Date.now(), 'Deadline must be in the future')
     .refine((d) => d.getTime() < Date.now() + ONE_YEAR_MS, 'Deadline must be within a year');
 
+// Starting a call (ring: true, optionally audio only) or joining one that exists (callId).
+// The body may be missing entirely (a plain "join" with no options), so it defaults to {}.
+export const joinCallBody = z
+    .object({
+        ring: z.boolean().optional(),
+        audioOnly: z.boolean().optional(),
+        callId: z.string().max(80).optional(),
+    })
+    .default({});
+
 export const extendDeadlineBody = z.object({ deadline: deadlineField });
 
 export const createSquadBody = z.object({

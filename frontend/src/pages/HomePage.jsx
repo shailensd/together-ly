@@ -1,7 +1,11 @@
 import { UserButton } from "@clerk/clerk-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { StreamVideo } from "@stream-io/video-react-sdk";
 import { useStreamChat } from "../hooks/useStreamChat";
+import { useVideoClient } from "../hooks/useVideoClient";
+import CallOverlay from "../components/CallOverlay";
+import IncomingCalls from "../components/IncomingCalls";
 import PageLoader from "../components/PageLoader";
 
 import {
@@ -34,6 +38,10 @@ const HomePage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
+    // Connected for the whole session so incoming calls can ring. activeCall is the call open over the chat.
+    const videoClient = useVideoClient();
+    const [activeCall, setActiveCall] = useState(null);
+    const closeCall = useCallback(() => setActiveCall(null), []);
 
     // derive the active channel from the URL params
     const channelId = searchParams.get("channel");
@@ -150,7 +158,7 @@ const HomePage = () => {
                         {activeChannel ? (
                             <Channel channel={activeChannel}>
                                 <Window>
-                                    <CustomChannelHeader />
+                                    <CustomChannelHeader onCall={setActiveCall} />
                                     <MessageList
                                         Message={ContextAwareMessage}
                                         customMessageActions={customMessageActions}
@@ -185,6 +193,25 @@ const HomePage = () => {
                 {isTokensModalOpen && <AccessTokensModal onClose={() => setIsTokensModalOpen(false)} />}
                 {isJoinModalOpen && <JoinSquadModal onClose={() => setIsJoinModalOpen(false)} />}
             </Chat>
+
+            {/* Calls: the ring card for incoming calls, and the call itself over the chat. */}
+            {videoClient && (
+                <StreamVideo client={videoClient}>
+                    <IncomingCalls onAccept={setActiveCall} hidden={Boolean(activeCall)} />
+                    {activeCall && (
+                        <CallOverlay
+                            key={activeCall.callId}
+                            client={videoClient}
+                            squadId={activeCall.squadId}
+                            callType={activeCall.callType}
+                            callId={activeCall.callId}
+                            audioOnly={activeCall.audioOnly}
+                            outgoing={activeCall.outgoing}
+                            onClose={closeCall}
+                        />
+                    )}
+                </StreamVideo>
+            )}
         </div>
     );
 };

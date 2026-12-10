@@ -37,7 +37,8 @@ export const generateStreamToken = (userId) => {
 // secret) creates them and adds/removes members, so our database membership
 // is the single source of truth for who can read a squad's chat.
 
-export const squadChannelId = (squadId) => `squad-${squadId}`;
+import { squadChannelId } from '../utils/squadIds.js';
+export { squadChannelId };
 
 export const createSquadChannel = async ({ squadId, name, ownerId }) => {
     const channelId = squadChannelId(squadId);

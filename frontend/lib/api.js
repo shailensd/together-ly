@@ -38,10 +38,12 @@ export async function closeSquad(squadId) {
     return response.data.squad;
 }
 
-// Members only, running squads only. Asks the server for the squad's call room; the server
-// checks squad membership and registers the caller as a call member (only members can join).
-export async function joinSquadCall(squadId) {
-    const response = await axiosInstance.post(`/squads/${squadId}/call`);
+// Members only, running squads only. The server checks squad membership and registers the caller
+// as a call member (only members can join). Options:
+//   { ring: true, audioOnly } starts a NEW call and rings the other members -> { callType, callId, audioOnly }
+//   { callId } joins that call; with no options it joins the squad's older permanent room.
+export async function joinSquadCall(squadId, options = {}) {
+    const response = await axiosInstance.post(`/squads/${squadId}/call`, options);
     return response.data;
 }
 
