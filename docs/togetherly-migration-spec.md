@@ -233,6 +233,8 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
    - `DELETE /:id` permanently removes a closed or archived squad: the Stream chat first (if that fails nothing changed), then context entries, summaries, tasks and memberships, and the squad record last so an interrupted delete can be run again. The UI asks for the squad name to be typed.
    - Stream refuses `$ne`/`$exists` filters on custom fields, so the sidebar hides archived squads in the browser (`channelRenderFilterFn`), which also needs no backfill of old channels.
 
+2d. **Member-only calls** (built). Call rooms use their own Stream call type, `squad`, whose permissions let only call *members* join. `POST /api/squads/:id/call` checks squad membership (404 for strangers, pending and removed people; 409 once the squad is closed), creates the room and registers the caller as a call member. Removing someone from the squad also removes them from the room. Run `npm run calls:setup` once per Stream app (before deploying) to create the call type.
+
 3. **Deadline reminder** (built).
    - One system message in the squad chat, from an Inngest job that runs every 15 minutes (short squads need that granularity).
    - **When:** 24 hours before the deadline, or **half the squad's whole lifetime before it if that is shorter**. A 2-day squad is reminded a day before the end, a 10-hour squad at the halfway point (5 hours before), a 2-hour squad 1 hour before. A squad shorter than 2 hours gets none: its countdown is always on screen. The rule is `reminderLeadMs` in `reminder.service.js`, the only place it is defined.

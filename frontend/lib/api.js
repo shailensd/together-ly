@@ -38,6 +38,13 @@ export async function closeSquad(squadId) {
     return response.data.squad;
 }
 
+// Members only, running squads only. Asks the server for the squad's call room; the server
+// checks squad membership and registers the caller as a call member (only members can join).
+export async function joinSquadCall(squadId) {
+    const response = await axiosInstance.post(`/squads/${squadId}/call`);
+    return response.data;
+}
+
 // Owner only, closed squads only. Archiving hides the squad from everyone's list; it can be restored.
 export async function archiveSquad(squadId) {
     const response = await axiosInstance.post(`/squads/${squadId}/archive`);

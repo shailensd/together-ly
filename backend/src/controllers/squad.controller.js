@@ -7,6 +7,7 @@ import {
     addSquadChannelMember,
     removeSquadChannelMember,
 } from '../config/stream.js';
+import { ensureSquadCall, removeCallMember } from '../config/streamVideo.js';
 import { closeSquad as closeSquadNow, closeIfExpired, extendDeadline, archiveSquad, deleteSquad } from '../services/squadLifecycle.service.js';
 
 // The invite code is a secret: only the owner may see it.
@@ -185,6 +186,13 @@ export const removeMember = async (req, res) => {
 
     membership.status = 'removed';
     await membership.save();
+
+    // They must not keep a seat in the call room. Best effort: the chat is already closed to them.
+    if (membership.role !== 'owner') {
+        await removeCallMember(req.squad._id, userId).catch((error) =>
+            Sentry.captureException(error, { tags: { component: 'removeMember-call' } })
+        );
+    }
     res.json({ userId, status: 'removed' });
 };
 
@@ -222,4 +230,18 @@ export const deleteSquadNow = async (req, res) => {
     const result = await deleteSquad(req.squad);
     if (result.error) return res.status(result.status).json({ error: result.error });
     res.status(204).end();
+};
+
+// Members only, while the squad is running. Creates the squad's call room if needed and makes
+// the caller a call member, so only people who passed the squad-membership check can join it.
+export const joinSquadCall = async (req, res) => {
+    if (!['open', 'active'].includes(req.squad.status)) {
+        return res.status(409).json({ error: 'This squad is closed, so calls are no longer available' });
+    }
+    try {
+        res.json(await ensureSquadCall(req.squad._id, req.auth().userId));
+    } catch (error) {
+        Sentry.captureException(error, { tags: { component: 'squad-call' } });
+        res.status(502).json({ error: 'Could not start the call. Please try again.' });
+    }
 };
