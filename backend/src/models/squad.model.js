@@ -24,6 +24,10 @@ const squadSchema = new mongoose.Schema(
         streamChannelId: { type: String },
         // When it was closed, by the owner or because the deadline passed.
         closedAt: { type: Date },
+        // Why it closed. A squad that closed because its deadline passed can be reopened by
+        // extending the deadline; one the owner closed by hand cannot. Squads closed before this
+        // field existed have none, and are treated as closed by the owner (the safe choice).
+        closedReason: { type: String, enum: ['owner', 'deadline'] },
         // Set when the deadline reminder has been posted in the chat, so it is sent only once.
         reminderSentAt: { type: Date },
     },

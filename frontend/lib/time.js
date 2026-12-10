@@ -17,3 +17,9 @@ export function formatCountdown(deadline, now = Date.now()) {
 export function squadClock(squad, now = Date.now()) {
     return squad.status === "closed" || squad.status === "archived" ? "closed" : formatCountdown(squad.deadline, now);
 }
+
+// The browser's datetime-local input wants "YYYY-MM-DDTHH:mm" in local time.
+export function toLocalInputValue(date) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

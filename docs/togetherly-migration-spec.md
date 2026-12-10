@@ -223,6 +223,11 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
    - The owner can also close early with `POST /api/squads/:id/close`, after a confirmation in the UI. It is final: nothing reopens a squad and nothing is deleted. Members can still read everything and can still leave.
    - Strangers never trigger a close: it happens only after the membership check.
    - **On-time sweep:** because chat goes straight to Stream and never through our backend, a squad nobody has opened would stay writable past its deadline. The same Inngest job that sends reminders (every 15 minutes) therefore also closes every squad whose deadline has passed, and runs before the reminders. It reuses the same atomic close, so a squad is closed and frozen once even if a member and the job hit it at the same moment.
+2b. **Extend the deadline** (built, owner only; `POST /api/squads/:id/extend`).
+   - The new deadline must be later than the current one, in the future, and within a year from now (the same limits as when creating). No shortening: closing early already exists.
+   - An open squad just gets the new deadline. A squad that **closed because its deadline passed** is **reopened**: the chat is unfrozen first (if Stream fails nothing changes and the owner retries), then the status is restored. A squad the **owner closed by hand stays closed** (they were told it is final), as do squads closed before reasons were recorded (`closedReason` missing is treated as the owner).
+   - Extending re-arms the reminder for the new deadline and posts a notice in the chat. The update repeats the state it read as a condition, so a concurrent change makes it update nothing and ask the owner to retry.
+
 3. **Deadline reminder** (built).
    - One system message in the squad chat, from an Inngest job that runs every 15 minutes (short squads need that granularity).
    - **When:** 24 hours before the deadline, or **half the squad's whole lifetime before it if that is shorter**. A 2-day squad is reminded a day before the end, a 10-hour squad at the halfway point (5 hours before), a 2-hour squad 1 hour before. A squad shorter than 2 hours gets none: its countdown is always on screen. The rule is `reminderLeadMs` in `reminder.service.js`, the only place it is defined.

@@ -4,12 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { AlertCircleIcon, XIcon } from "lucide-react";
 import { createSquad, getApiErrorMessage } from "../../lib/api";
-
-// The browser's datetime-local input wants "YYYY-MM-DDTHH:mm" in local time.
-const toLocalInputValue = (date) => {
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-};
+import { toLocalInputValue } from "../../lib/time";
 
 const CreateSquadModal = ({ onClose }) => {
     const [title, setTitle] = useState("");

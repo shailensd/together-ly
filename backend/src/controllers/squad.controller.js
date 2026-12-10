@@ -7,7 +7,7 @@ import {
     addSquadChannelMember,
     removeSquadChannelMember,
 } from '../config/stream.js';
-import { closeSquad as closeSquadNow, closeIfExpired } from '../services/squadLifecycle.service.js';
+import { closeSquad as closeSquadNow, closeIfExpired, extendDeadline } from '../services/squadLifecycle.service.js';
 
 // The invite code is a secret: only the owner may see it.
 const toSquadJson = (squad, { isOwner = false } = {}) => {
@@ -193,6 +193,13 @@ export const closeSquad = async (req, res) => {
     if (!['open', 'active'].includes(req.squad.status)) {
         return res.status(409).json({ error: 'This squad is already closed' });
     }
-    const squad = await closeSquadNow(req.squad);
+    const squad = await closeSquadNow(req.squad, 'owner');
     res.json({ squad: toSquadJson(squad, { isOwner: true }) });
+};
+
+// Owner only. Moves the deadline later; may reopen a squad that closed because time ran out.
+export const extendSquadDeadline = async (req, res) => {
+    const result = await extendDeadline(req.squad, req.body.deadline);
+    if (result.error) return res.status(result.status).json({ error: result.error });
+    res.json({ squad: toSquadJson(result.squad, { isOwner: true }) });
 };

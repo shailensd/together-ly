@@ -38,6 +38,13 @@ export async function closeSquad(squadId) {
     return response.data.squad;
 }
 
+// Owner only. Moves the deadline later. A squad that closed because time ran out is reopened;
+// one the owner closed by hand cannot be extended (the server says so).
+export async function extendSquadDeadline(squadId, deadline) {
+    const response = await axiosInstance.post(`/squads/${squadId}/extend`, { deadline });
+    return response.data.squad;
+}
+
 // Used both for "owner removes / rejects" and for "member leaves" (userId = me).
 export async function removeSquadMember(squadId, userId) {
     const response = await axiosInstance.delete(`/squads/${squadId}/members/${userId}`);
