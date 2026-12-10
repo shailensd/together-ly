@@ -15,7 +15,7 @@ Product promise:
 ### 2.1 Squads
 A squad is a small team (3-6 people) with a goal and a deadline. It is not an endless channel.
 
-Lifecycle: **Spark** (goal, deadline, roles, size) -> **Assemble** (join requests, owner approval) -> **Work** (chat, call, tasks, context) -> **Ship** (retro, optional publish) -> **Archive** (read-only).
+Lifecycle: **Spark** (goal, deadline, roles, size) -> **Assemble** (join requests, owner approval) -> **Work** (chat, call, tasks, context) -> **Ship** (deadline passes or the owner closes it) -> **Closed** (read-only).
 
 ### 2.2 Shared context (the headline feature)
 - Every chat message has an **Add to context** action.
@@ -47,7 +47,7 @@ Non-members must never read squad chat, context, or tasks.
 4. **Use in local LLM:** member connects the Togetherly MCP server to Claude Code, Cursor, or similar. The agent calls `get_team_context` and receives current entries.
 5. **Maintain context:** members edit, tag, or mark an entry **superseded by** another.
 6. **Structure (phase 4):** a scheduled or on-demand job produces a structured summary; a human reviews a diff and accepts or rejects it.
-7. **Ship:** deadline or manual close triggers retro prompt and archive.
+7. **Ship:** the deadline passing, or the owner closing the squad, makes it read-only.
 
 ## 5. Context system design
 
