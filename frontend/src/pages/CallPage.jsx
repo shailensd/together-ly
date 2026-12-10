@@ -40,7 +40,8 @@ const CallPage = () => {
 
     useEffect(() => {
         const initCall = async () => {
-            if (!tokenData.token || !user || !callId) return;
+            // tokenData is undefined until the token request finishes; this effect runs before that.
+            if (!tokenData?.token || !user || !callId) return;
 
             try {
                 const videoClient = new StreamVideoClient({
