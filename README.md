@@ -12,7 +12,7 @@ Small, invite-only teams with a goal and a deadline. A squad has chat and video 
 - **Connect AI tools** - Personal access tokens (stored hashed, shown once, revocable) let your own AI tools read your squads' context over MCP. See [docs/connect-ai-tools.md](docs/connect-ai-tools.md).
 - **Safety defaults** - Secret scanning before anything is stored, rate limits, a closed squad is read-only, and everything read from the context is labelled as untrusted data for AI tools.
 - **Task board** - Members add, assign and move tasks; AI tools read the board over MCP.
-- **Deadlines** - A squad closes at its deadline (or when the owner closes it) and becomes read-only, chat included. A reminder is posted in the chat before the end, and a 15-minute job closes expired squads on time.
+- **Deadlines** - A squad closes at its deadline (or when the owner closes it) and becomes read-only, chat included. The owner can extend the deadline, which also reopens a squad that closed because time ran out. A reminder is posted in the chat before the end, and a 15-minute job closes expired squads on time.
 - **Error tracking and background jobs** - Sentry and Inngest (the reminder job runs every 15 minutes).
 
 Design decisions and the phase plan live in [docs/togetherly-migration-spec.md](docs/togetherly-migration-spec.md).
@@ -224,7 +224,7 @@ All `/api` routes require sign-in and are rate limited. A squad you are not an a
 | Area | Endpoints |
 | --- | --- |
 | Chat | `GET /api/chat/token` |
-| Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `POST /api/squads/:id/close` (owner, final), `DELETE /api/squads/:id/members/:userId` |
+| Squads | `POST /api/squads`, `GET /api/squads`, `POST /api/squads/join`, `GET /api/squads/:id`, `GET /api/squads/:id/members`, `POST /api/squads/:id/members/:userId/approve` (owner), `POST /api/squads/:id/extend` (owner), `POST /api/squads/:id/close` (owner, final), `DELETE /api/squads/:id/members/:userId` |
 | Context | `POST` and `GET /api/squads/:id/context`, export as Markdown, `PATCH` an entry's tag, supersede, restore, refresh from source, `DELETE` |
 | AI summary | `GET /api/squads/:id/summary`, `POST /api/squads/:id/summary/generate`, `POST .../summary/:summaryId/accept` and `/reject` |
 | Tasks | `GET` and `POST /api/squads/:id/tasks`, `PATCH` and `DELETE /api/squads/:id/tasks/:taskId` |

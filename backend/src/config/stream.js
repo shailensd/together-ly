@@ -70,6 +70,11 @@ export const freezeSquadChannel = async (squadId) => {
 const BOT_USER = { id: 'togetherly-bot', name: 'Togetherly' };
 let botReady = false;
 
+// Lets people write in the chat again (used when an extended deadline reopens a squad).
+export const unfreezeSquadChannel = async (squadId) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { frozen: false } });
+};
+
 // Posts a system notice (not a message from a person) in the squad's chat.
 export const sendSquadSystemMessage = async (squadId, text) => {
     if (!botReady) {

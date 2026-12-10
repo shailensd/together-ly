@@ -6,13 +6,14 @@ import toast from "react-hot-toast";
 import { CopyIcon, XIcon } from "lucide-react";
 import {
     closeSquad,
+    extendSquadDeadline,
     approveSquadMember,
     getApiErrorMessage,
     getSquad,
     getSquadMembers,
     removeSquadMember,
 } from "../../lib/api";
-import { squadClock } from "../../lib/time";
+import { squadClock, toLocalInputValue } from "../../lib/time";
 
 // Shows the squad's goal, deadline and members. Owners also see the invite code
 // and pending join requests. NOTE: hiding buttons here is only convenience;
@@ -46,6 +47,29 @@ const SquadPanel = ({ squadId, onClose }) => {
             setConfirmingClose(false);
         },
     });
+    // Extending is open to the owner while the squad is running, and after it closed BECAUSE the
+    // deadline passed (that reopens it). A squad the owner closed by hand cannot be extended.
+    const [extending, setExtending] = useState(false);
+    const [newDeadline, setNewDeadline] = useState("");
+    const [minDeadline, setMinDeadline] = useState(undefined);
+    const extend = useMutation({
+        mutationFn: () => extendSquadDeadline(squadId, new Date(newDeadline).toISOString()),
+        onSuccess: () => {
+            toast.success("Deadline extended");
+            setExtending(false);
+            queryClient.invalidateQueries({ queryKey: ["squad", squadId] });
+            queryClient.invalidateQueries({ queryKey: ["squad-tasks", squadId] });
+        },
+        onError: (err) => toast.error(getApiErrorMessage(err)),
+    });
+    const startExtending = () => {
+        // Suggest one more day past whichever is later: the current deadline or now.
+        const base = Math.max(new Date(squad.deadline).getTime(), Date.now());
+        setMinDeadline(toLocalInputValue(new Date(base)));
+        setNewDeadline(toLocalInputValue(new Date(base + 24 * 3600 * 1000)));
+        setExtending(true);
+    };
+
     const isClosed = squad && !["open", "active"].includes(squad.status);
 
     const refresh = () => queryClient.invalidateQueries({ queryKey: ["squad-members", squadId] });
@@ -126,7 +150,48 @@ const SquadPanel = ({ squadId, onClose }) => {
                     {isClosed && (
                         <p className="mb-4 text-amber text-xs">
                             this squad is closed: the chat, context, summaries and tasks are read-only.
+                            {isOwner && squad.closedReason === "deadline" && " extend the deadline to reopen it."}
                         </p>
+                    )}
+
+                    {isOwner && squad && (!isClosed || squad.closedReason === "deadline") && (
+                        <div className="mb-4">
+                            {!extending ? (
+                                <button className="link-action" onClick={startExtending}>
+                                    extend deadline
+                                </button>
+                            ) : (
+                                <div className="border border-line-strong p-3 flex flex-col gap-2">
+                                    <label htmlFor="extend-deadline" className="text-[11px] uppercase tracking-widest text-muted">
+                                        new deadline
+                                    </label>
+                                    <input
+                                        id="extend-deadline"
+                                        type="datetime-local"
+                                        className="form-input"
+                                        value={newDeadline}
+                                        min={minDeadline}
+                                        onChange={(e) => setNewDeadline(e.target.value)}
+                                    />
+                                    <div className="flex gap-3">
+                                        <button
+                                            className="btn btn-primary btn-small"
+                                            disabled={!newDeadline || extend.isPending}
+                                            onClick={() => extend.mutate()}
+                                        >
+                                            {extend.isPending ? "extending..." : isClosed ? "extend and reopen" : "extend"}
+                                        </button>
+                                        <button
+                                            className="btn btn-secondary btn-small"
+                                            disabled={extend.isPending}
+                                            onClick={() => setExtending(false)}
+                                        >
+                                            cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     )}
 
                     {isOwner && squad && !isClosed && (
