@@ -15,7 +15,7 @@ export const ENV = {
     // LLM access via OpenRouter (used for context structuring). The key is optional: without it
     // the rest of the app works and LLM features report "not configured".
     OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
-    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'anthropic/claude-haiku-5.5',
+    OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free',
     LLM_TIMEOUT_MS: Number(process.env.LLM_TIMEOUT_MS) || 30000,
     // Requests per minute per IP. Defaults are deliberately modest; tests raise them.
     API_RATE_LIMIT: Number(process.env.API_RATE_LIMIT) || 120,

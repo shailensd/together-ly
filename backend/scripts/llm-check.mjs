@@ -19,6 +19,7 @@ try {
     if (error instanceof LlmError) {
         console.error(`FAILED (${error.code}${error.status ? ` ${error.status}` : ''}): ${error.message}`);
         if (error.status === 401) console.error('The key was rejected. Check it was copied completely.');
+        if (error.status === 429) console.error('Rate limited. Free models have low request limits; wait a minute and retry.');
         if (error.status === 402) console.error('The OpenRouter account is out of credit.');
         if (error.status === 404 || error.status === 400) console.error(`Check OPENROUTER_MODEL (currently ${ENV.OPENROUTER_MODEL}).`);
     } else {

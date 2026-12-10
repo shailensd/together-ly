@@ -4,7 +4,7 @@ import { generateText, isLlmConfigured, LlmError } from '../src/services/llm.ser
 
 const KEY = 'sk-or-test-key-123';
 const okResponse = (body, init = {}) => ({ ok: true, status: 200, json: async () => body, ...init });
-const completion = (text = 'hello') => ({ model: 'anthropic/claude-haiku-5.5', choices: [{ message: { content: text } }], usage: { prompt_tokens: 5, completion_tokens: 2 } });
+const completion = (text = 'hello') => ({ model: 'google/gemma-4-31b-it:free', choices: [{ message: { content: text } }], usage: { prompt_tokens: 5, completion_tokens: 2 } });
 
 describe('llm service (OpenRouter)', () => {
     let fetchMock;
@@ -12,7 +12,7 @@ describe('llm service (OpenRouter)', () => {
 
     beforeEach(() => {
         ENV.OPENROUTER_API_KEY = KEY;
-        ENV.OPENROUTER_MODEL = 'anthropic/claude-haiku-5.5';
+        ENV.OPENROUTER_MODEL = 'google/gemma-4-31b-it:free';
         ENV.LLM_TIMEOUT_MS = 30000;
         fetchMock = vi.fn();
         vi.stubGlobal('fetch', fetchMock);
@@ -27,13 +27,13 @@ describe('llm service (OpenRouter)', () => {
 
         const result = await generateText({ system: 'be brief', user: 'summarise this', maxTokens: 200 });
 
-        expect(result).toEqual({ text: 'structured output', model: 'anthropic/claude-haiku-5.5', usage: { prompt_tokens: 5, completion_tokens: 2 } });
+        expect(result).toEqual({ text: 'structured output', model: 'google/gemma-4-31b-it:free', usage: { prompt_tokens: 5, completion_tokens: 2 } });
         const [url, init] = fetchMock.mock.calls[0];
         expect(url).toBe('https://openrouter.ai/api/v1/chat/completions');
         expect(init.method).toBe('POST');
         expect(init.headers.Authorization).toBe(`Bearer ${KEY}`);
         const body = JSON.parse(init.body);
-        expect(body.model).toBe('anthropic/claude-haiku-5.5');
+        expect(body.model).toBe('google/gemma-4-31b-it:free');
         expect(body.max_tokens).toBe(200);
         expect(body.messages).toEqual([
             { role: 'system', content: 'be brief' },
@@ -46,8 +46,8 @@ describe('llm service (OpenRouter)', () => {
         fetchMock.mockResolvedValue(okResponse(completion()));
         await generateText({ user: 'x' });
         expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe('anthropic/claude-sonnet-5.5');
-        await generateText({ user: 'x', model: 'anthropic/claude-haiku-5.5' });
-        expect(JSON.parse(fetchMock.mock.calls[1][1].body).model).toBe('anthropic/claude-haiku-5.5');
+        await generateText({ user: 'x', model: 'google/gemma-4-31b-it:free' });
+        expect(JSON.parse(fetchMock.mock.calls[1][1].body).model).toBe('google/gemma-4-31b-it:free');
     });
 
     it('reports not configured without making any request when there is no key', async () => {
