@@ -1,5 +1,5 @@
 import { UserButton } from "@clerk/clerk-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useStreamChat } from "../hooks/useStreamChat";
 import PageLoader from "../components/PageLoader";
@@ -41,6 +41,17 @@ const HomePage = () => {
         () => (chatClient && channelId ? chatClient.channel("messaging", channelId) : null),
         [chatClient, channelId]
     );
+
+    // If the squad open in this tab is deleted (by its owner, possibly from another device), leave it.
+    // Stream's chat view crashes the whole page when its channel disappears underneath it.
+    useEffect(() => {
+        if (!chatClient || !channelId) return;
+        const handler = (event) => {
+            if (event.channel_id === channelId) setSearchParams({});
+        };
+        const subscription = chatClient.on("channel.deleted", handler);
+        return () => subscription.unsubscribe();
+    }, [chatClient, channelId, setSearchParams]);
 
     // Adds an "Add to context" item to every message's action menu.
     const customMessageActions = useMemo(
@@ -140,7 +151,12 @@ const HomePage = () => {
                             <Channel channel={activeChannel}>
                                 <Window>
                                     <CustomChannelHeader />
-                                    <MessageList Message={ContextAwareMessage} customMessageActions={customMessageActions} />
+                                    <MessageList
+                                        Message={ContextAwareMessage}
+                                        customMessageActions={customMessageActions}
+                                        // no "pin": adding a message to the squad context covers that need
+                                        messageActions={["delete", "edit", "flag", "markUnread", "mute", "quote", "react", "reply"]}
+                                    />
                                     <MessageInput />
                                 </Window>
 

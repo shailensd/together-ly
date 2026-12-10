@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@clerk/clerk-react";
 import toast from "react-hot-toast";
@@ -23,6 +23,9 @@ const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
 
 const CallPage = () => {
     const { id: callId } = useParams();
+    // ?audio=1 joins with the camera off (an audio call). It can be switched on inside the call.
+    const [searchParams] = useSearchParams();
+    const audioOnly = searchParams.get("audio") === "1";
     const { user, isLoaded } = useUser();
 
     const [client, setClient] = useState(null);
@@ -37,7 +40,8 @@ const CallPage = () => {
 
     useEffect(() => {
         const initCall = async () => {
-            if (!tokenData.token || !user || !callId) return;
+            // tokenData is undefined until the token request finishes; this effect runs before that.
+            if (!tokenData?.token || !user || !callId) return;
 
             try {
                 const videoClient = new StreamVideoClient({
@@ -51,6 +55,7 @@ const CallPage = () => {
                 });
 
                 const callInstance = videoClient.call("default", callId);
+                if (audioOnly) await callInstance.camera.disable();
                 await callInstance.join({ create: true });
 
                 setClient(videoClient);
@@ -64,7 +69,7 @@ const CallPage = () => {
         };
 
         initCall();
-    }, [tokenData, user, callId]);
+    }, [tokenData, user, callId, audioOnly]);
 
     if (isConnecting || !isLoaded) {
         return <div className="h-screen flex justify-center items-center bg-bg text-accent cursor">&gt; connecting to call</div>;
