@@ -29,6 +29,8 @@ const HomePage = () => {
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
     const [contextMessage, setContextMessage] = useState(null);
     const [isTokensModalOpen, setIsTokensModalOpen] = useState(false);
+    // Archived squads are hidden from the list unless asked for.
+    const [showArchived, setShowArchived] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const { chatClient, error, isLoading } = useStreamChat();
@@ -87,12 +89,18 @@ const HomePage = () => {
 
                                 {/* CHANNEL LIST */}
                                 <ChannelList
+                                    key={showArchived ? "archived" : "active"}
                                     filters={{
                                         type: "messaging",
                                         members: { $in: [chatClient?.user?.id] },
                                         // only squad channels (created by our backend) are shown
                                         squadId: { $exists: true },
                                     }}
+                                    // Stream cannot filter on "flag missing" for custom fields, so hide or show
+                                    // archived squads here. Channels created before archiving existed have no flag.
+                                    channelRenderFilterFn={(channels) =>
+                                        channels.filter((c) => Boolean(c.data?.squadArchived) === showArchived)
+                                    }
                                     options={{ state: true, watch: true }}
                                     Preview={({ channel }) => (
                                         <CustomChannelPreview
@@ -106,8 +114,11 @@ const HomePage = () => {
                                             <div className="section-header">
                                                 <div className="section-title">
                                                     <UsersIcon className="size-4" />
-                                                    <span>your squads</span>
+                                                    <span>{showArchived ? "archived squads" : "your squads"}</span>
                                                 </div>
+                                                <button className="link-action" onClick={() => setShowArchived((v) => !v)}>
+                                                    {showArchived ? "back to squads" : "archived"}
+                                                </button>
                                             </div>
 
                                             {/* todos: add better components here instead of just a simple text  */}

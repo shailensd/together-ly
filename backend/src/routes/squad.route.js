@@ -40,6 +40,9 @@ import {
     removeMember,
     closeSquad,
     extendSquadDeadline,
+    archiveSquadNow,
+    unarchiveSquad,
+    deleteSquadNow,
 } from '../controllers/squad.controller.js';
 
 const router = express.Router();
@@ -54,6 +57,9 @@ router.post('/join', validate({ body: joinSquadBody }), joinSquad);
 router.get('/:id', validate({ params: squadIdParams }), requireSquadMember, getSquad);
 router.get('/:id/members', validate({ params: squadIdParams }), requireSquadMember, listMembers);
 router.post('/:id/extend', validate({ params: squadIdParams, body: extendDeadlineBody }), requireSquadOwner, extendSquadDeadline);
+router.post('/:id/archive', validate({ params: squadIdParams }), requireSquadOwner, archiveSquadNow);
+router.post('/:id/unarchive', validate({ params: squadIdParams }), requireSquadOwner, unarchiveSquad);
+router.delete('/:id', validate({ params: squadIdParams }), requireSquadOwner, deleteSquadNow);
 router.post('/:id/close', validate({ params: squadIdParams }), requireSquadOwner, closeSquad);
 router.post(
     '/:id/members/:userId/approve',

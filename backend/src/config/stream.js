@@ -75,6 +75,11 @@ export const unfreezeSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { frozen: false } });
 };
 
+// Hides (or shows again) a squad's chat in members' sidebars. The client list filters on this flag.
+export const setSquadChannelArchived = async (squadId, archived) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { squadArchived: archived } });
+};
+
 // Posts a system notice (not a message from a person) in the squad's chat.
 export const sendSquadSystemMessage = async (squadId, text) => {
     if (!botReady) {
