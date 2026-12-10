@@ -24,6 +24,8 @@ const squadSchema = new mongoose.Schema(
         streamChannelId: { type: String },
         // When it was closed, by the owner or because the deadline passed.
         closedAt: { type: Date },
+        // Set when the deadline reminder has been posted in the chat, so it is sent only once.
+        reminderSentAt: { type: Date },
     },
     { timestamps: true }
 );

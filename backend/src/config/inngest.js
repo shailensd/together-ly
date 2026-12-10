@@ -1,6 +1,7 @@
 import { Inngest } from "inngest";
 import { connectDB } from "./db.js";
 import { User } from "../models/user.model.js";
+import { sendDueReminders } from "../services/reminder.service.js";
 import { upsertStreamUser, deleteStreamUser } from "./stream.js";
 
 // Create a client to send and receive events
@@ -39,5 +40,15 @@ const deleteUserFromDB = inngest.createFunction(
     }
 );
 
-// Create an empty array where we'll export future Inngest functions
-export const functions = [syncUser, deleteUserFromDB];
+// Every 15 minutes: post the deadline reminder in any squad that is due one.
+// Short squads (a few hours) need this granularity; the logic lives in the service so it is testable.
+const deadlineReminders = inngest.createFunction(
+    { id: "deadline-reminders" },
+    { cron: "*/15 * * * *" },
+    async () => {
+        await connectDB();
+        return sendDueReminders();
+    }
+);
+
+export const functions = [syncUser, deleteUserFromDB, deadlineReminders];

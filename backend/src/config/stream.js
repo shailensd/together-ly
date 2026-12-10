@@ -65,6 +65,11 @@ export const freezeSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).updatePartial({ set: { frozen: true } });
 };
 
+// Posts a system notice (not a message from a person) in the squad's chat.
+export const sendSquadSystemMessage = async (squadId, text) => {
+    await streamClient.channel('messaging', squadChannelId(squadId)).sendMessage({ text, type: 'system' });
+};
+
 export const deleteSquadChannel = async (squadId) => {
     await streamClient.channel('messaging', squadChannelId(squadId)).delete();
 };

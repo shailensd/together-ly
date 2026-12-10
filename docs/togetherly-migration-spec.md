@@ -222,7 +222,11 @@ Cut from the original idea: **retros, the shipped-squads profile and daily stand
    - Closing sets `status: 'closed'` and `closedAt`, so every existing "is the squad open?" check (context, summaries, tasks, joining) works unchanged, and **freezes the Stream channel** so the chat is read-only too. If Stream is down the squad still closes (the chat just stays writable) and the error goes to Sentry.
    - The owner can also close early with `POST /api/squads/:id/close`, after a confirmation in the UI. It is final: nothing reopens a squad and nothing is deleted. Members can still read everything and can still leave.
    - Strangers never trigger a close: it happens only after the membership check.
-3. **Deadline reminder (optional, last).** One chat system message about 24 hours before the deadline, listing how many tasks are still open. This is the only part that needs an Inngest job; recorded on the squad so a retry never posts twice.
+3. **Deadline reminder** (built).
+   - One system message in the squad chat, from an Inngest job that runs every 15 minutes (short squads need that granularity).
+   - **When:** 24 hours before the deadline, or **half the squad's whole lifetime before it if that is shorter**. A 2-day squad is reminded a day before the end, a 10-hour squad at the halfway point (5 hours before), a 2-hour squad 1 hour before. A squad shorter than 2 hours gets none: its countdown is always on screen. The rule is `reminderLeadMs` in `reminder.service.js`, the only place it is defined.
+   - **Text:** uses the real time left when it is sent ("about 5 hours"), and the number of tasks not done ("3 tasks not done yet", or "Every task on the board is done"; nothing about tasks if the board is empty).
+   - **Exactly once:** the squad is claimed with an atomic update (`reminderSentAt`) before the message is sent, so overlapping runs cannot both send. If sending fails the claim is released and the next run retries. Closed squads and squads past their deadline get nothing.
 
 **Decisions:** members (not only the owner) can move tasks; a closed squad's board is read-only; the reminder, if built, is a chat message, not email.
 
