@@ -38,42 +38,64 @@ const CallPage = () => {
         enabled: !!user,
     });
 
-    useEffect(() => {
-        const initCall = async () => {
-            // tokenData is undefined until the token request finishes; this effect runs before that.
-            if (!tokenData?.token || !user || !callId) return;
+    // Primitives only: depending on the whole Clerk `user` object re-ran this effect whenever its
+    // reference changed, which could join the call a second time as the same person.
+    const token = tokenData?.token;
+    const userId = user?.id;
+    const userName = user?.fullName;
+    const userImage = user?.imageUrl;
 
+    useEffect(() => {
+        // tokenData is undefined until the token request finishes; this effect runs before that.
+        if (!token || !userId || !callId) return;
+
+        // Each run owns its own client and call. If the effect runs again (React runs effects twice
+        // in development, and dependencies can change), the cleanup below leaves the first call so
+        // the same person never has two seats in the room.
+        let cancelled = false;
+        let videoClient;
+        let callInstance;
+
+        const initCall = async () => {
             try {
-                const videoClient = new StreamVideoClient({
+                videoClient = new StreamVideoClient({
                     apiKey: STREAM_API_KEY,
-                    user: {
-                        id: user.id,
-                        name: user.fullName,
-                        image: user.imageUrl,
-                    },
-                    token: tokenData.token,
+                    user: { id: userId, name: userName, image: userImage },
+                    token,
                 });
 
                 // The call id is the squad's chat channel id ("squad-<squad id>"). The server checks that
                 // we are a member and makes us a member of the call room, which only members may join.
                 const squadId = callId.replace(/^squad-/, "");
                 const room = await joinSquadCall(squadId);
-                const callInstance = videoClient.call(room.callType, room.callId);
+                if (cancelled) return;
+
+                callInstance = videoClient.call(room.callType, room.callId);
                 if (audioOnly) await callInstance.camera.disable();
                 await callInstance.join();
+                if (cancelled) return; // cleanup already left the call
 
                 setClient(videoClient);
                 setCall(callInstance);
             } catch (error) {
+                if (cancelled) return;
                 console.log("Error init call:", error);
                 toast.error(error?.response ? getApiErrorMessage(error) : "Cannot connect to the call.");
             } finally {
-                setIsConnecting(false);
+                if (!cancelled) setIsConnecting(false);
             }
         };
 
         initCall();
-    }, [tokenData, user, callId, audioOnly]);
+
+        return () => {
+            cancelled = true;
+            setClient(null);
+            setCall(null);
+            callInstance?.leave().catch(() => {});
+            videoClient?.disconnectUser().catch(() => {});
+        };
+    }, [token, userId, userName, userImage, callId, audioOnly]);
 
     if (isConnecting || !isLoaded) {
         return <div className="h-screen flex justify-center items-center bg-bg text-accent cursor">&gt; connecting to call</div>;
