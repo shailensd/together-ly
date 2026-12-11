@@ -68,6 +68,12 @@
 .chat-wrapper {
     height: 100vh;
     background: var(--color-bg);
+    /* Pin the chat screen to the viewport. Only the message list scrolls, never the page itself:
+       on a phone the page can otherwise be nudged (scroll chaining, the on-screen keyboard) so the
+       header slides out of view with nothing to scroll back to. */
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
 }
 
 .chat-container {
@@ -80,6 +86,8 @@
 .chat-main {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     background: var(--color-bg);
@@ -650,4 +658,9 @@
     .chat-header .icon-btn span {
         display: none;
     }
+}
+
+/* Scrolling past the top or bottom of the messages must not drag the page with it. */
+.str-chat__list {
+    overscroll-behavior: contain;
 }
